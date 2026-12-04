@@ -24,8 +24,9 @@
 <meta name="twitter:description" content="All 12 factions, points and Force Allowance checks, a printable roster, and a searchable rules reference for the table.">
 <meta name="twitter:image" content="https://quarpatrol.com/og.png">
 <script>
-// Dark by default; set before first paint so there's no white flash
-try{document.documentElement.dataset.theme=localStorage.getItem("rb-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}
+// Every visit starts dark; the switch only holds for this tab (sessionStorage). Set before first paint so there's no white flash.
+try{localStorage.removeItem("rb-theme");}catch(e){}
+try{document.documentElement.dataset.theme=sessionStorage.getItem("qp-theme")==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1251,7 +1252,7 @@ const syncTheme=()=>{const light=document.documentElement.dataset.theme==="light
 themeSw.onclick=()=>{
   const t=document.documentElement.dataset.theme==="light"?"dark":"light";
   document.documentElement.dataset.theme=t;
-  try{localStorage.setItem("rb-theme",t);}catch(e){}
+  try{sessionStorage.setItem("qp-theme",t);}catch(e){}
   syncTheme();
 };
 syncTheme();

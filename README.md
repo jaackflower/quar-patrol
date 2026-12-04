@@ -4,4 +4,8 @@ An unofficial, fan-made patrol builder for **Quar**, using the *Clash of Rhyfles
 
 **Use it:** [quarpatrol.com](https://quarpatrol.com), or open `index.html` locally.
 
+![Building a patrol: unit list, roster and points check](screenshots/builder.png)
+
+![Game mode: the sheet with the Rules panel docked beside it](screenshots/game-mode.png)
+
 Profiles are transcribed from the free *Clash of Rhyfles Faction Profiles 10/26*. Check the official PDF if anything looks off. *Clash of Rhyfles* and its content belong to its publishers. Get the rules at [rhyfler.com](https://www.rhyfler.com) and [zombiesmith.com](https://www.zombiesmith.com).
