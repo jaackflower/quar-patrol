@@ -122,6 +122,12 @@ table.t .nm{font-weight:700}
 .note{font-size:13px;color:var(--note);font-style:italic;font-weight:400;margin-top:1px}
 .dis{font-size:13px;color:var(--note);margin-top:1px}
 
+/* Example patrol strip under the faction title */
+.example{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:0 0 14px;padding:7px 10px;border:1px solid var(--row);border-left:3px solid var(--olive);font-size:14px}
+.example[hidden]{display:none}
+.example a{color:var(--navy)}
+.example .btn{font-size:14px;padding:1px 10px}
+
 /* Catalogue */
 .cat{margin-bottom:18px}
 .cat>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
@@ -329,6 +335,7 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
 <main>
   <section class="catalogue">
     <div class="sec-h"><h2 id="facTitle">Units</h2><span class="ref" id="facRef"></span></div>
+    <div class="example" id="example" hidden></div>
     <div id="catalogue"></div>
   </section>
   <section>
@@ -1058,6 +1065,16 @@ FACTIONS.forEach(f=>Object.entries(f.cats).forEach(([cat,list])=>list.forEach((x
   x.cat=cat; if(!x.key) x.key=(cat+"_"+x.name).toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
 })));
 
+// ---------- Example patrols (rhyfler.com/example-patrols, starter patrols) ----------
+const EXAMPLES={
+  creevin:{name:"Creevish Starter Patrol",units:[["standard_yawdryl",1],["standard_milwer",1],["standard_scout",1],["standard_rhyfler_lmg",2],["standard_rhyfler",5]]},
+  aber:{name:"Arnyaran Starter Patrol",units:[["standard_bosun",1],["standard_mate",1],["standard_able_first_class",1],["standard_able",1],["standard_able_blade",2],["standard_able_2_pistols",2],["standard_able_keegy",3]]},
+  coftyr:{name:"Coftyran Squad",units:[["standard_yawdryl",1],["standard_milwer",1],["standard_rhyfler_cryfen",1],["standard_rhyfler",7],["ss",1]]},
+  crusaders:{name:"Crusader Squad",units:[["standard_yawdryl",1],["standard_milwer",1],["standard_rhyfler_ryshi",3],["standard_rhyfler",5],["standard_squad_marksquar",1]]},
+  fidwog:{name:"Fidwog FOD Squad",units:[["standard_yawdryl",1],["standard_han_gaefyn",1],["standard_gaefyn",7],["attached_squad_tractor_fynrydhad_squad_tractor",1]]},
+};
+const EXAMPLES_URL="https://rhyfler.com/example-patrols/";
+
 // ---------- State ----------
 const $=s=>document.querySelector(s);
 const STORE="rhyfles-builder-v1";
@@ -1126,6 +1143,12 @@ function renderCatalogue(chk){
   const f=fac();
   $("#facTitle").textContent=f.name;
   $("#facRef").textContent=`Profiles p.${f.page} · FA = Force Allowance`;
+  const ex=EXAMPLES[f.id], exEl=$("#example");
+  exEl.hidden=!ex;
+  if(ex){
+    const pts=ex.units.reduce((t,[k,n])=>t+profile(findUnit(f,k),0).pts*n,0);
+    exEl.innerHTML=`<span>Starter patrol: <b>${esc(ex.name)}</b> · ${pts} pts · <a href="${EXAMPLES_URL}" target="_blank" rel="noopener">rhyfler.com</a></span><button class="btn" data-example="${f.id}">Load example</button>`;
+  }
   const openCats=JSON.parse(sessionStorageGet()||"null");
   $("#catalogue").innerHTML=Object.entries(f.cats).map(([cat,list],ci)=>{
     const open=openCats?openCats.includes(cat):ci<4;
@@ -1272,6 +1295,11 @@ document.addEventListener("change",e=>{
   if(e.target.matches("select[data-lo]")){loSel[e.target.dataset.lo]=+e.target.value;render();}
 });
 document.addEventListener("click",e=>{
+  const x=e.target.closest("[data-example]");
+  if(x){const ex=EXAMPLES[x.dataset.example];
+    if(roster().length&&!confirm(`Replace your ${fac().name} patrol with the ${ex.name}?`))return;
+    state.rosters[state.faction]=ex.units.flatMap(([key,n])=>Array.from({length:n},()=>({key,loadout:0})));
+    state.patrol=ex.name; $("#patrol").value=ex.name; render(); return;}
   const a=e.target.closest("[data-add]");
   if(a){const k=a.dataset.add;const s=document.querySelector(`select[data-lo="${k}"]`);
     roster().push({key:k,loadout:s?+s.value:0});render();return;}

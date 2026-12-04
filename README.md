@@ -22,6 +22,7 @@ Pick a faction, add your rhyflers, and it keeps track of points and Force Allowa
 ## What it does
 
 - All 12 factions from the 10/26 profiles, including cavalry, weapon crews and vehicles, plus the different loadouts where a unit has them
+- One-click starter patrols for Coftyrans, Creevin, Crusaders, Fidwog and Western Arnyara, taken from the [example patrols on rhyfler.com](https://rhyfler.com/example-patrols/)
 - Warns you when something's off: over points, over Force Allowance, or breaking one of the faction footnotes (officers unlocking extra cavalry, the Toulmore Dragoon cap, Retinue slots and so on)
 - Works out each weapon's range bands in inches with the to-hit penalty, so you're not doing maths mid-game
 - Prints a roster, with the two Player's Aid pages after it if you want them
