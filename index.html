@@ -291,7 +291,7 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
     <b>Pluck</b><span class="hint">start with 5, tick off as spent</span>
     <span id="pluck"></span>
     <span class="actions">
-      <button class="themesw" id="theme" role="switch" aria-checked="false"><span class="track"></span>Light mode</button>
+      <button class="themesw" id="theme" role="switch" aria-checked="false" aria-label="Light mode"><span class="track"></span><span id="themeLbl">☾ Dark mode</span></button>
       <button class="btn" id="mode" aria-pressed="false">Game mode</button>
       <button class="btn" id="rulesBtn" aria-expanded="false" aria-controls="rules">Rules</button>
       <button class="btn" id="copy">Copy as text</button>
@@ -1226,7 +1226,9 @@ function applyMode(){
 modeBtn.onclick=()=>{state.game=!state.game;applyMode();render();scrollTo(0,0);};
 applyMode();
 const themeSw=$("#theme");
-const syncTheme=()=>themeSw.setAttribute("aria-checked",document.documentElement.dataset.theme==="light");
+// the label names the mode you're in now; the switch is "on" in light mode
+const syncTheme=()=>{const light=document.documentElement.dataset.theme==="light";
+  themeSw.setAttribute("aria-checked",light);$("#themeLbl").textContent=light?"☀ Light mode":"☾ Dark mode";};
 themeSw.onclick=()=>{
   const t=document.documentElement.dataset.theme==="light"?"dark":"light";
   document.documentElement.dataset.theme=t;
