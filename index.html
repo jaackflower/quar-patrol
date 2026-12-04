@@ -301,6 +301,7 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
 }
 /* The Player's Aid pages themselves only appear in print (with the checkbox ticked) */
 .qr{display:none}
+.pv{display:none}
 .qr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .qr-grid .sec-h{margin-top:14px}
 .qr-grid>div>.sec-h:first-child{margin-top:0}
@@ -321,6 +322,10 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
   .catalogue,.actions,.rowtools,.warns,.status,#tip,.no-print,.rules{display:none!important}
   @page aid{size:letter portrait;margin:11mm}
   body.print-aid .qr{display:block!important;page:aid;break-before:page;font-size:11.5px;line-height:1.25}
+  /* name the roster pages too: otherwise Firefox adds a blank landscape page after the aid pages */
+  @page roster{size:landscape;margin:12mm}
+  body.print-aid,body.print-aid .page{page:aid}
+  body.print-aid header,body.print-aid .work{page:roster}
   .qr .titlebar{margin-bottom:10px}
   .qr .titlebar h1{font-size:30px}
   .qr-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
@@ -336,7 +341,9 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
   body.game main{display:block!important}
   .work{display:block!important}
   main{display:block;margin-top:14px}
-  .fill select{background:none;padding-right:0}
+  .fill select{display:none}
+  .fill .pv{display:block;flex:1;min-width:0;border-bottom:1.5px solid var(--ink);font-size:15px;font-weight:400;padding:0 2px 1px}
+  #cap+.pv{flex:0 0 auto;min-width:40px;font-weight:700}
   .pip.spent{background:transparent}
   table.t th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table.roster tr.bad td{background:none}
@@ -359,9 +366,9 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
   <div class="fill">
     <label>Commander <input id="commander" aria-label="Commander"></label>
     <label>Patrol <input id="patrol" aria-label="Patrol name"></label>
-    <label class="f-fac">Faction <select id="faction"></select></label>
+    <label class="f-fac">Faction <select id="faction"></select><span class="pv" data-for="faction"></span></label>
     <span class="ptsfill">Points <span id="total">0</span> /
-      <select id="cap" aria-label="Points limit"><option>300</option><option>400</option><option>500</option><option>600</option></select></span>
+      <select id="cap" aria-label="Points limit"><option>300</option><option>400</option><option>500</option><option>600</option></select><span class="pv" data-for="cap"></span></span>
     <label class="f-mis">Mission <input id="mission" aria-label="Mission"></label>
   </div>
   <div class="pluckrow">
@@ -1308,6 +1315,7 @@ function renderPluck(){
 function render(){
   const chk=check();
   renderCatalogue(chk); renderRoster(chk); renderPluck();
+  document.querySelectorAll(".pv").forEach(el=>{const s=$("#"+el.dataset.for);el.textContent=s.options[s.selectedIndex]?.text||"";});
   $("#mbarTxt").innerHTML=chk.es.length?`<b>${chk.es.length}</b> ${chk.es.length===1?"unit":"units"} · <span class="${chk.total>state.cap?"over":""}"><b>${chk.total}</b> / ${state.cap} pts</span>${chk.warns.length?` · <span class="over">${chk.warns.length} ${chk.warns.length===1?"issue":"issues"}</span>`:""}`:"No units yet: tap <b>+</b> to add";
   save();
 }
