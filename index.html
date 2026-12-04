@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhyfles Patrol Builder</title>
+<script>
+// Dark by default; set before first paint so there's no white flash
+try{document.documentElement.dataset.theme=localStorage.getItem("rb-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+/* Styled after the Clash of Rhyfles Player's Aid */
+:root{
+  --navy:#3a4a7c; --olive:#5b6b3f; --ink:#1b1b1b; --note:#444;
+  --row:#c4c4c4; --roster-row:#8a8a8a; --img:#9a9a9a; --paper:#fff;
+  --warn:#8b2e1f; --hover:#eef0f6; --bad-bg:#f7ecea;
+  --th-fill:#3a4a7c; --th-ink:#fff; --rule:#3a4a7c; --btn-fill:#3a4a7c; --btn-ink:#fff; --body-wt:400;
+  --body:"Crimson Pro","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --title:"IM Fell English","Palatino Linotype",Palatino,Georgia,serif;
+}
+/* Dark mode (default): Catppuccin Mocha – catppuccin.com/palette */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#1e1e2e;    /* Base */
+  --ink:#cdd6f4;      /* Text */
+  --note:#a6adc8;     /* Subtext0 */
+  --navy:#b4befe;     /* Lavender: page refs, row numbers, Pluck, links */
+  --olive:#a6e3a1;    /* Green: title */
+  --warn:#f38ba8;     /* Red */
+  --row:#45475a;      /* Surface1 */
+  --roster-row:#585b70; /* Surface2 */
+  --rule:#6c7086;     /* Overlay0: column rules */
+  --img:#7f849c;      /* Overlay1 */
+  --hover:#313244;    /* Surface0 */
+  --bad-bg:#3a2b3c;
+  --th-fill:#313244;  /* Surface0 band */
+  --th-ink:#b4befe;   /* Lavender */
+  --btn-fill:#b4befe; --btn-ink:#11111b; /* Lavender on Crust */
+  --body-wt:500;
+}
+.themesw{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--navy);font-weight:700;font-variant:small-caps;letter-spacing:.06em;font-size:15px;cursor:pointer;padding:2px 4px}
+.themesw .track{width:30px;height:16px;border:1.5px solid var(--navy);border-radius:8px;position:relative;transition:background .15s}
+.themesw .track::after{content:"";position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:var(--navy);transition:transform .15s}
+.themesw[aria-checked="true"] .track{background:var(--btn-fill);border-color:var(--btn-fill)}
+.themesw[aria-checked="true"] .track::after{transform:translateX(14px);background:var(--btn-ink)}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--body-wt) 14px/1.45 var(--body)}
+button,select,input{font:inherit;color:inherit}
+.page{max-width:1500px;margin:0 auto;padding:24px 16px 0}
+
+/* Title bar */
+.titlebar{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px;border-bottom:1.5px solid var(--ink);padding-bottom:6px}
+.titlebar h1{margin:0;font:400 36px/1 var(--title);color:var(--olive)}
+.titlebar .sub{font-style:italic;font-size:18px}
+.titlebar .refs{margin-left:auto;font-style:italic;font-size:14px}
+
+/* Fill-in lines, like the Patrol Roster sheet */
+.fill{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 26px;margin-top:16px}
+.fill label,.fill .ptsfill{display:flex;align-items:baseline;gap:10px;font-weight:700;font-size:16px;flex:1 1 200px;min-width:0}
+.fill .ptsfill{flex:0 1 auto}
+.fill input,.fill select{flex:1;min-width:0;border:0;border-bottom:1.5px solid var(--ink);background:transparent;font-weight:400;font-size:15px;padding:0 2px 1px;border-radius:0;outline:0}
+.fill select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:16px;
+  background:linear-gradient(45deg,transparent 50%,var(--navy) 50%) right 6px center/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--navy) 50%) right 1px center/5px 5px no-repeat}
+.fill input:focus,.fill select:focus{border-bottom-color:var(--navy)}
+#total{display:inline-block;min-width:70px;border-bottom:1.5px solid var(--ink);text-align:center;font-weight:400;font-size:15px}
+#total.over{color:var(--warn);font-weight:700}
+#cap{flex:0 0 auto;width:58px;font-weight:700}
+.pluckrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px}
+.pluckrow b{font-size:16px}
+.pluckrow .hint{font-size:14px}
+#pluck{display:flex;gap:8px}
+.pip{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--navy);background:transparent;padding:0;cursor:pointer}
+.pip.spent{background:var(--navy)}
+.actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--navy);background:var(--paper);color:var(--navy);font-weight:700;font-variant:small-caps;letter-spacing:.06em;font-size:15px;padding:2px 12px;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--btn-fill);border-color:var(--btn-fill);color:var(--btn-ink)}
+.btn.primary:hover{filter:brightness(1.2)}
+
+/* Layout */
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:22px}
+@media (max-width:1150px){main{grid-template-columns:1fr}}
+main>section{min-width:0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px}
+.sec-h h2{margin:0;font-size:18px;font-weight:700}
+.ref{color:var(--navy);font-weight:600;font-size:14px;text-align:right}
+
+/* Tables, like the Tasks / Roster tables */
+.tablewrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse}
+table.t th{background:var(--th-fill);color:var(--th-ink);font-weight:700;font-size:16px;font-variant:small-caps;letter-spacing:.06em;padding:6px 8px;text-align:center;line-height:1.15}
+table.t th.l{text-align:left}
+table.t td{padding:5px 8px;border-bottom:1px solid var(--row);vertical-align:top}
+table.t td+td{border-left:1.5px solid var(--rule)}
+table.t td.c{text-align:center;white-space:nowrap}
+table.t .nm{font-weight:700}
+.note{font-size:13px;color:var(--note);font-style:italic;font-weight:400;margin-top:1px}
+.dis{font-size:13px;color:var(--note);margin-top:1px}
+
+/* Catalogue */
+.cat{margin-bottom:18px}
+.cat>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary h3{margin:0;font-size:18px;font-weight:700}
+.cat>summary h3::before{content:"▾";color:var(--navy);display:inline-block;width:16px;font-size:14px}
+.cat:not([open])>summary h3::before{content:"▸"}
+.cat td.fa{font-size:13px;color:var(--note)}
+.cat td.fa.full{color:var(--ink);font-weight:700}
+.cat td.fa.over{color:var(--warn);font-weight:700}
+.cat select{font-size:13px;max-width:100%;border:0;border-bottom:1px solid var(--roster-row);background:transparent;padding:0 2px;margin-top:2px}
+.add{width:26px;height:24px;border:0;background:var(--btn-fill);color:var(--btn-ink);font-weight:700;font-size:16px;line-height:1;cursor:pointer}
+.add:hover{filter:brightness(1.2)}
+
+/* Roster, like the Patrol Roster sheet */
+table.roster td{border-bottom:1px solid var(--roster-row);height:34px}
+table.roster td.num{color:var(--navy);font-weight:700;text-align:center}
+table.roster tr.bad td{background:var(--bad-bg)}
+table.roster tr.blank td{height:34px}
+.rowtools{white-space:nowrap;width:1%}
+.rbtn{border:1px solid var(--roster-row);background:var(--paper);color:var(--navy);cursor:pointer;width:22px;height:22px;padding:0;line-height:1;font-weight:700}
+.rbtn:hover{border-color:var(--navy)}
+.status{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:2px 0 8px}
+.status .over{color:var(--warn);font-weight:700}
+.warns{list-style:none;margin:0 0 10px;padding:6px 10px;border-left:3px solid var(--warn)}
+.warns.ok{border-left-color:var(--olive)}
+.warns li{color:var(--warn);font-size:14px}
+.warns.ok li{color:var(--olive);font-weight:600}
+.weapons{margin-top:20px}
+
+/* Abilities: plain text with a dotted rule when there's a tooltip */
+.ab[data-tip]{border-bottom:1px dotted var(--navy);cursor:help}
+.ab:focus{outline:1px solid var(--navy);outline-offset:1px}
+#tip{position:fixed;z-index:10;max-width:320px;background:var(--paper);border:1.5px solid var(--navy);padding:7px 10px;font-size:14px;line-height:1.35;display:none;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+#tip b{color:var(--navy)}
+
+/* Footer, like the Player's Aid page foot */
+footer{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:36px 0 0;padding:6px 0 24px;border-top:1.5px solid var(--ink);position:relative}
+footer .sc{font-variant:small-caps;letter-spacing:.06em;font-size:15px;padding-left:12px;border-left:1.5px solid var(--ink);margin-top:-14px;padding-top:14px}
+footer .look{margin-left:auto;font-size:14px}
+
+@media (max-width:600px){
+  .titlebar h1{font-size:30px}
+  .titlebar .refs{margin-left:0}
+  .actions{margin-left:0}
+  footer .look{margin-left:0}
+}
+/* Phones: each table row becomes a card – name, Pts and + on top, labelled stats, then equipment and abilities */
+@media screen and (max-width:700px){
+  .tablewrap{overflow:visible}
+  table.t:not(.wpn) thead{display:none}
+  table.t:not(.wpn),table.t:not(.wpn) tbody{display:block}
+  table.t:not(.wpn) tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:8px 2px;border-bottom:1px solid var(--row)}
+  table.t:not(.wpn) td{display:block;border:0!important;padding:0;height:auto!important;background:none}
+  table.t:not(.wpn) tr.bad{background:var(--bad-bg)}
+  table.t:not(.wpn) tr.blank{display:none}
+  .k-num{order:0;min-width:18px}
+  .k-name{order:1;flex:1 1 0;min-width:0}
+  .k-pts{order:2;white-space:nowrap}
+  .k-pts::after{content:" pts";font-weight:400;color:var(--note)}
+  .k-fa{order:3;white-space:nowrap}
+  .k-fa.nofa{display:none!important}
+  .k-add{order:4;white-space:nowrap;width:auto!important}
+  table.t:not(.wpn) tr::after{content:"";order:5;flex-basis:100%;height:0}
+  .k-st{order:6;text-align:left!important}
+  .k-wide{order:7;flex:1 1 100%}
+  .k-st[data-l]:not([data-l=""])::before,.k-fa::before{content:attr(data-l) " ";color:var(--note);font-variant:small-caps;letter-spacing:.04em}
+  .k-st:empty{display:none!important}
+    .add,.rbtn{width:34px;height:32px;font-size:18px}
+}
+@media print{
+  @page{size:landscape;margin:12mm}
+  /* always print on light paper, whatever the screen theme */
+  :root[data-theme="dark"]{color-scheme:light;--navy:#3a4a7c;--olive:#5b6b3f;--ink:#1b1b1b;--note:#444;--row:#c4c4c4;--roster-row:#8a8a8a;--paper:#fff;--warn:#8b2e1f;--rule:#3a4a7c;--th-fill:#3a4a7c;--th-ink:#fff;--body-wt:400}
+  body{font-size:12px}
+  .page{padding:0;max-width:none}
+  .catalogue,.actions,.rowtools,.warns,.status,#tip,.no-print{display:none!important}
+  main{display:block;margin-top:14px}
+  .fill select{background:none;padding-right:0}
+  .pip.spent{background:transparent}
+  table.t th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.roster tr.bad td{background:none}
+  .ab[data-tip]{border:0}
+  .tablewrap{overflow:visible}
+  .weapons,table.t tr{break-inside:avoid}
+  .sec-h{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <div class="titlebar">
+    <h1>Clash of Rhyfles</h1>
+    <span class="sub">Patrol Roster</span>
+    <span class="refs">Force allowance p.4 · weapon attributes p.5 · abilities pp.26–31 · traits pp.32–35</span>
+  </div>
+  <div class="fill">
+    <label>Commander <input id="commander" aria-label="Commander"></label>
+    <label>Patrol <input id="patrol" aria-label="Patrol name"></label>
+    <label>Faction <select id="faction"></select></label>
+    <span class="ptsfill">Points <span id="total">0</span> /
+      <select id="cap" aria-label="Points limit"><option>300</option><option>400</option><option>500</option><option>600</option></select></span>
+    <label>Mission <input id="mission" aria-label="Mission"></label>
+  </div>
+  <div class="pluckrow">
+    <b>Pluck</b><span class="hint">start with 5, tick off as spent</span>
+    <span id="pluck"></span>
+    <span class="actions">
+      <button class="themesw" id="theme" role="switch" aria-checked="false"><span class="track"></span>Light mode</button>
+      <button class="btn" id="copy">Copy as text</button>
+      <button class="btn" id="clear">Clear</button>
+      <button class="btn primary" id="print">Print roster</button>
+    </span>
+  </div>
+</header>
+<main>
+  <section class="catalogue">
+    <div class="sec-h"><h2 id="facTitle">Units</h2><span class="ref" id="facRef"></span></div>
+    <div id="catalogue"></div>
+  </section>
+  <section>
+    <div class="sec-h"><h2>Patrol</h2><span class="ref" id="ptsRef"></span></div>
+    <div class="status" id="status"></div>
+    <ul class="warns" id="warns"></ul>
+    <div id="rosterWrap"></div>
+    <div class="weapons" id="weapons"></div>
+  </section>
+</main>
+<footer>
+  <span class="sc">Clash of Rhyfles</span>
+  <span class="look"><b>Look up in the rules:</b> Profiles from <i>Faction Profiles 10/26</i> · Special Abilities pp.26–31 · Equipment Traits pp.32–35</span>
+</footer>
+</div>
+<div id="tip"></div>
+
+<script>
+// ---------- Ability glossary (short summaries of Core Rules pp.26–35 and Profiles 10/26) ----------
+const ABIL = {
+  "Support":"May perform Supporting Fire (spend 1 Pluck each to give a firer within 4\" +2 Skill). Only with other Support rhyflers.",
+  "Steady Under Fire":"Supporting Fire without the Pluck cost. Only with other Steady Under Fire rhyflers.",
+  "Leader":"Leader (X/Y): may perform a Leadership Task including X rhyflers within Y inches.",
+  "Inspiring Presence":"Spend an Activation at round start. L1: rhyflers within 3\" get a free Steady. L2: +1 MA within 5\". L3: +1 Sk within 3\".",
+  "Medic":"+1 to Tend Wounded rolls. A Cook may Tend all rhyflers within 2\" with one Task.",
+  "Musician":"Rallying Song: Recover every friendly Gobsmacked rhyfler within X.",
+  "Standard":"Rhyflers within 4\" double Pluck gained from OOA and objectives. Capturing/recapturing swings 3 Pluck.",
+  "PykPyk":"X squirrel tokens: spend one to reveal the Activation card, reroll a Skill Check, or Tend Wounded.",
+  "Pykpyk":"X squirrel tokens: spend one to reveal the Activation card, reroll a Skill Check, or Tend Wounded.",
+  "Killing Strike":"May take -2 to the melee Skill Check for +2 Might.",
+  "Infiltrate":"May start off the table and enter with the Infiltrate Task (roll on the Infiltrate chart). No Snapshot/Overwatch reactions.",
+  "Dead-eye":"May perform Aimed Shot (+1 Pluck): ignore Range Band penalties.",
+  "Dead-Eye":"May perform Aimed Shot (+1 Pluck): ignore Range Band penalties.",
+  "Blunt Round":"Prepare Weapon to load anti-tractor rounds: 1d6+2 Might vs tractors.",
+  "Blunt Rounds":"Prepare Weapon to load anti-tractor rounds: 1d6+2 Might vs tractors.",
+  "Spotter":"Assigned to a matching specialist; it may re-roll its highest die on a Combat Task check (uses the Spotter's Combat Task).",
+  "Scout":"Scout (X/Y): Group Move as a Leader, ignoring difficult terrain. Scouting Party: pre-battle move with X rhyflers within Y\" (1 Pluck).",
+  "Skirmisher":"No difficult-terrain penalty; always counts -1 Obscuring Cover against ranged attacks.",
+  "Wallop":"Powerful Blow without spending Pluck.",
+  "Trench Armor":"Halves Fragmentation grenade Might; always passes Take Cover against Blasts.",
+  "Bombardier":"May Throw Grenade without first Priming.",
+  "AT Grenades":"+2 shift on the Assaulting Vehicles chart; Might 2d6+1 vs armored vehicles.",
+  "Anti-tractor Grenades":"+2 shift on the Assaulting Vehicles chart; Might 2d6+1 vs armored vehicles.",
+  "Hardened":"Ignores going Prone/Gobsmacked when Skedaddling.",
+  "Parry":"When Gobsmacked in melee, Skill Check to avoid it (fail = OOA).",
+  "Multi-Attack":"X ranged attacks per Combat Task, each at a different target and at -X Skill.",
+  "Melee":"Modifies the target number of melee Combat Tasks by X.",
+  "Ranged":"Modifies the target number of ranged Combat Tasks by X.",
+  "Onslaught":"Fire and Advance ignores the X limit (still within Y); movers may spend 1 Pluck each to Charge.",
+  "Leap":"Multiplies jump distance by X.",
+  "Pack":"One Activation lets X of these creatures each perform a Task.",
+  "Creature":"Natural weapons only; no grenades.",
+  "Veteran":"Recover does not count towards the two-Task limit.",
+  "Élan":"Rhyflers within this Leader's command range gain Veteran.",
+  "Green":"Within a Leader's range: gain Ranged (+1) and +1 to Take Cover checks.",
+  "Cautious":"Gains Ranged (+1) when behind Obstructing Cover.",
+  "Burly":"Ignores the Braced penalty; counts as two rhyflers for Heavy objects.",
+  "Communications":"Spend 1 Pluck after the opponent draws to reveal the Activation card's value.",
+  "Resilient":"May Tend Wounded on itself.",
+  "Trapper":"Places 5 trap markers (2 decoys + Alarm/Snap/Tractor traps) at least 6\" apart.",
+  "Pole-arm":"May Engage enemies within 2\". Enemies must be within 1\" to melee it (1 Pluck or a Standard Move to close).",
+  "Cadier":"Mounted on a cadier: Thunderous Hooves (charged targets may Skedaddle) and Skittish (Rattled = no Charge).",
+  "Rattleped":"Mounted on a rattleped; uses the Rattleped Damage Chart.",
+  "Bicycle":"+2 MA moving in a straight line; cannot cross Difficult Terrain.",
+  "Flying Dismount":"After moving, dismount and make a second Standard Move, then roll on the Flying Dismount chart.",
+  "Brutal Attack":"Powerful Blow gives +2 Might instead of +1 Skill.",
+  "Saddle-born":"Ignores the Snapshot penalty for firing while moving (Sprint still -2).",
+  "Tune Up":"X times per battle: opponent rolls vehicle damage twice and takes the lowest, or +1 AV on an armored location.",
+  "Switch Ammo":"Prepare Weapon to switch the paired weapon to its second Blast value.",
+  "The Gloam has Eyes":"Rhyflers within command range gain Skirmisher.",
+  "Taste for Squirrel":"When a Pykpyk is used, roll d6 per Sarf-cyn: on 5–6 it is eaten for no effect.",
+  "Hunting Wysp":"Target a rhyfler within 12\" and roll on the Hunting Wysps chart.",
+  "Retinue":"May bring up to X rhyflers with the Staff ability.",
+  "Staff":"May only be taken as part of another rhyfler's Retinue.",
+  "Pack Leader":"Removes Force Allowance limits on Pack creatures; On Their Scent: Group Move with up to X Pack creatures at any distance.",
+  "Home Army":"Medic (as a Cook). Adds 2 Event Cards; activates only on those. Hitting her means a roll on They Shot Mum!",
+  "Like This!!":"Once per battle, after a Militia Rhyfler in range misses, spend Pluck for an immediate Crack Shot with +1 per Pluck.",
+  "Grafaenk Lance":"Throw Lance (Prime Explosive): 3\" move then throw at a tractor within 6\"; roll on the Grafaenk Mk4 Lance chart.",
+};
+function abilInfo(a){
+  const base=a.replace(/\s*[\(\[].*$/,"").trim();
+  return ABIL[base]||ABIL[a]||null;
+}
+
+// ---------- Data helpers ----------
+// u(name, sk, mt, ma, t, equipment, abilities, pts, fa, extra)
+//   fa: number = Force Allowance at 300 pts, null = unlimited
+//   extra: key (for rules), group (shared FA), dis (dismounted profile), dmg, note, loadouts [{sk,mt,eq,ab,pts}]
+const u=(name,sk,mt,ma,t,eq,ab,pts,fa,extra={})=>({kind:"r",name,sk,mt,ma,t,eq,ab,pts,fa,...extra});
+const L=(sk,mt,eq,ab,pts)=>({sk,mt,eq,ab,pts});
+// v(name, pts, fa, summary, extra) – vehicles & weapon crews
+const v=(name,pts,fa,sum,extra={})=>({kind:"v",name,pts,fa,sum,...extra});
+
+const IP="Inspiring Presence";
+
+// Command block shared by Coftyr and Gwynt (identical in the PDF)
+const coftyrCommand=()=>[
+  u("is-Caerten",null,null,5,4,null,null,35,1,{key:"iscaerten",note:"Only one is-Caerten per 300 points.",loadouts:[
+    L(12,"2d6+1","Pistol, Sword","Leader (3/5), Melee (+1)"),
+    L(12,"1d6+1","Doru","Leader (2/5)"),
+    L(12,"1d6+2","Harlech","Leader (2/5), Ranged (+1)")]}),
+  u("Caerten",12,"2d6",5,4,"Pistol, Sword",IP+" (3), Melee (+1)",38,1,{key:"caerten"}),
+  u("Master Yawdryl",13,"1d6+2",5,4,"Doru","Leader (5/4)",36,null,{key:"master",note:"Requires a Caerten."}),
+  u("Cook",12,"1d6+2",5,4,"Harlech","Medic",30,1),
+  u("Musician",12,"1d6+2",5,4,"Harlech","Musician (4)",30,1),
+  u("Standard Bearer",12,"1d6+2",5,4,"Harlech","Standard",30,1),
+  u("Standard Bearer (Doru)",12,"1d6+2",5,4,"Doru","Standard, Ranged (-1)",35,1,{key:"sbdoru",note:"Requires a Caerten."}),
+  u("Squirrel Handler",12,"1d6+2",4,4,"Harlech","PykPyk (3)",30,1),
+];
+const crusaderCommand=(masterAb,masterPts)=>[
+  u("is-Caerten",null,null,5,4,null,null,36,1,{key:"iscaerten",note:"Only one is-Caerten per 300 points.",loadouts:[
+    L(12,"2d6-1","Grifkis","Leader (3/6)"),
+    L(12,"1d6+2","Bogen","Leader (3/6), Ranged (+1)")]}),
+  u("Caerten",null,null,5,4,null,null,38,1,{key:"caerten",note:"Only one Caerten per 300 points.",loadouts:[
+    L(12,"2d6-1","Grifkis","Leader (2/5), "+IP+" (2)"),
+    L(12,"1d6+2","Bogen","Leader (2/5), "+IP+" (2)")]}),
+  u("Master Yawdryl",13,"2d6",5,4,"Bogen",masterAb,masterPts,null,{key:"master",note:"Requires a Caerten."}),
+  u("Cook",12,"1d6+2",5,4,"Bogen","Medic",30,1),
+  u("Musician",12,"1d6+2",5,4,"Bogen","Musician (4)",30,1),
+  u("Standard Bearer",12,"1d6+2",5,4,"Bogen","Standard",30,1),
+  u("Squirrel Handler",12,"1d6+2",4,4,"Bogen","PykPyk (3)",30,1),
+];
+const crusaderSpecialists=(prefix="")=>[
+  u("Trench Raider",13,"2d6+1",6,4,"Sio-Cly, Mace","Wallop, Infiltrate",42,3,{key:prefix+"tr"}),
+  u("Trench Raider Yawdryl",13,"2d6+1",6,4,"Sio-Cly, Mace","Infiltrate, Leader (3/4)",50,1,{key:prefix+"try",note:"Requires at least two Trench Raiders."}),
+  u("Pathfinder (Gorga)",12,"1d6+2",5,4,"Gorga MOD(2)","Skirmisher",38,2,{key:prefix+"pf1"}),
+  u("Pathfinder (Bayonet)",12,"2d6",5,4,"Bogen w/Bayonet","Skirmisher",38,null,{key:prefix+"pf2"}),
+  u("Pathfinder Yawdryl",13,"2d6+1",5,4,"Bogen w/Bayonet","Skirmisher, Scout (3/4)",50,1,{key:prefix+"pfy",note:"Requires at least two Pathfinders."}),
+  u("Pathfinder is-Caerten",12,"1d6+2",5,4,"Gorga MOD(2)","Scout (3/4), Melee (+1)",50,1,{key:prefix+"pfc",note:"Requires at least two Pathfinders."}),
+];
+const W=(n,r,sn,tr="")=>({n,r,sn,tr});
+const CRUSADER_WEAPONS=[W("Pistol",4,-1),W("Bogen",6,-2),W("Ryshi",8,-3,"Large Caliber"),W("H-11a",10,-3,"Automatic (2), Loader"),W("Grifkis",4,-1,"Shotgun"),W("Sio-Cly Derringer",4,-1,"Shotgun"),W("Gorga MOD(2)",4,-2,"Shotgun"),W("Splagen Torpedo",6,"N/A","Blast (Small, 2d6-1), Loader"),W("Dinas Carbine",6,-2)];
+
+const veh={
+  aerthyn:()=>v("Aerthyn Transport",75,null,"Crew 2 · Sk 12 · MA 6/4 · T 5 · Transport (5), Open Topped · Y7-c Light Cannon R8 45° Blast (Medium, 1d6+2)"),
+  kryndyl:()=>v("Kryndyl Contraption",120,null,"Crew 3 · Sk 12 · MA 6/4 · T 5 · Agile, Scouting Vehicle · RCO M60 R12 45° Blast (Medium, 2d6), Slow Reload, Front · Cryfen LMG R8 180° Automatic (1), Rear"),
+  fygnaek:()=>v("Fygnaek Jeep",30,null,"Crew 1 · Sk 12 · MA 6/4 · T 4 · Agile, Open Topped, Scouting Vehicle, Transport (6) · Unarmed"),
+  trom:()=>v("Trom Armored Lorry",50,null,"Crew 1 · Sk 12 · MA 6/3 · T 5 · Open Topped, Transport (10) · Unarmed"),
+  pyngo:()=>v("Pyngo Armored Lorry",40,null,"Crew 1 · Sk 12 · MA 5/4 · T 5 · Open Topped, Transport (6) · Unarmed"),
+  naebon:()=>v("Nae-bon Armored Wagon",75,null,"Crew 2 · Sk 12 · MA 6/3 · T 5 · Agile · H-11a Vehicular Mount R10 90° Automatic (1)"),
+  naebonCmd:()=>v("Nae-bon Armored Wagon (Command)",50,null,"Crew 2 · Sk 12 · MA 6/3 · T 5 · Agile, Communications, Transport (2) · Unarmed"),
+  drince:()=>v("Drince Scout Contraption",40,null,"Crew 2 · Sk 12 · MA 6/4 · T 5 · Open Topped, Transport (3) · Bogen Gunner R6 360°"),
+  krassyl:()=>v("Krassyl Mod(4) Armored Contraption",125,null,"Armored · Crew 3 · Sk 12 · MA 6/4 · Scouting Vehicle · RR55 Gun R8 90° Blast (Medium, 1d6+1), Anti-Tractor · Wheels(2) Hull(3) Engine(2)"),
+  rco:()=>v("RCO m60 Cannon Crew",125,1,"Crew 3 · Sk 12 · T 4 · D 3 · MA 4 · R12 45° Blast (Medium, 2d6) · Carriage, Gun Shield (-1), Precision Fire, Slow Reload"),
+};
+
+// ---------- Factions ----------
+const FACTIONS=[
+{ id:"coftyr", name:"Coftyrans", page:9,
+  weapons:[W("Harlech",8,-3),W("Cryfen",8,-3,"Automatic (2), Loader"),W("Doru",4,-1,"Select Fire (2)"),W("Pistol",4,-1)],
+  cats:{
+    "Standard":[
+      u("Rhyfler",12,"2d6-1",5,4,"Harlech","Support",25,null),
+      u("Rhyfler (Cryfen)",12,"1d6+2",5,4,"Cryfen","",32,1),
+      u("Milwer",12,"1d6+2",5,4,"Harlech","Leader (2/3)",28,1),
+      u("Yawdryl",12,"1d6+2",5,4,"Doru","Leader (3/4)",33,1)],
+    "Command":coftyrCommand(),
+    "Specialist":[
+      u("Trench Raider",13,"2d6+1",6,4,"Doru, Sword","Killing Strike, Infiltrate",42,3,{key:"tr"}),
+      u("Trench Raider Yawdryl",13,"2d6+1",6,4,"Doru, Sword","Infiltrate, Leader (3/4)",50,1,{key:"try",note:"Requires at least two Trench Raiders."}),
+      u("Sharpshooter",13,"1d6+1",5,4,"Harlech","Dead-eye, Blunt Round",35,2,{key:"ss"}),
+      u("Sharpshooter Spotter",12,"1d6+1",5,4,"Harlech","Spotter",28,1,{key:"sssp"}),
+      u("Sharpshooter Yawdryl",13,"1d6+1",5,4,"Harlech","Blunt Round, Dead-eye, Leader (3/4)",37,1,{key:"ssy",note:"Requires at least two Sharpshooters and/or Spotters."})],
+    "Cavalry":[
+      u("Cavalry Rhyfler",12,"2d6+1","8/6",4,"Lance, Pistol","Cadier",42,3,{key:"cav",dmg:2,dis:"Sk 12 · Mt 2d6-1 · MA 5 · T 4 · Lance, Pistol · Pole-arm"}),
+      u("Cavalry Yawdryl",13,"2d6+1","8/6",4,"Lance, Pistol","Cadier",49,1,{key:"cavy",group:"cavoff",dmg:2,dis:"Sk 13 · Mt 2d6 · MA 5 · T 4 · Saber, Pistol · Leader (2/4)",note:"One Cavalry Officer per 300 pts. Removes the FA limit on Cavalry Rhyflers."}),
+      u("Cavalry is-Caerten",12,"2d6-1","8/6",4,"Sword, Doru","Cadier, "+IP+" (3)",51,1,{key:"cavc",group:"cavoff",dmg:2,dis:"Sk 12 · Mt 2d6-1 · MA 5 · T 4 · Sword, Doru · Leader (2/5)",note:"One Cavalry Officer per 300 pts. Removes the FA limit on Cavalry Rhyflers."})],
+    "Heavy Weapon Crews":[
+      v("M3B Heavy Machinegun Crew",100,1,"Crew 3 · Sk 12 · T 4 · D 3 · Break 1 · MA 4 · HMG 45°"),
+      veh.rco()],
+    "Vehicles & Tractors":[
+      veh.aerthyn(),veh.kryndyl(),veh.fygnaek(),veh.trom(),
+      v("Bryndor Squad Tractor",65,1,"Tracked · Crew 1 · Sk 12 · MA 5/3 · Agile, Turretless · MM-33 MMG R8 45° Automatic (0)"),
+      v("Chyweethl (83mm Cannon)",125,null,"Tracked · Crew 3 · Sk 12 · MA 4/3 · Turretless · 83mm Smoothbore 45° Slow Reload, Blast (Medium, 2d6)"),
+      v("Chyweethl (HMG)",125,null,"Tracked · Crew 3 · Sk 12 · MA 4/3 · Turretless · M-3BHVY HMG 45°")]
+  },
+  unlocks:{cavy:["cav"],cavc:["cav"]},
+  rules:c=>[
+    c.need("master","caerten","Master Yawdryl requires a Caerten."),
+    c.need("sbdoru","caerten","Standard Bearer (Doru) requires a Caerten."),
+    c.min("try",["tr"],2,"Trench Raider Yawdryl requires at least two Trench Raiders."),
+    c.min("ssy",["ss","sssp"],2,"Sharpshooter Yawdryl requires at least two Sharpshooters/Spotters."),
+  ]},
+
+{ id:"creevin", name:"Creevin", page:16,
+  weapons:[W("Gybyl–Hawlyr Rhyfle",8,-3),W("Naenyd mk4a LMG",8,-3,"Automatic (2)"),W("Moog-C SMG",4,-1,"Select Fire (2)"),W("Rg7/7 Shotgun",4,-2,"Shotgun, Tractor Slugs"),W("Pistol",4,-1),W("Trench Pistol",4,-1,"Large Caliber")],
+  cats:{
+    "Standard":[
+      u("Rhyfler",12,"1d6+2",5,4,"Gybyl–Hawlyr Rhyfle","Support",25,null),
+      u("Rhyfler (LMG)",12,"1d6+2",5,4,"Naenyd mk4a LMG","",33,2),
+      u("Scout",12,"1d6+2",6,4,"Gybyl–Hawlyr Rhyfle","Scout (2/3)",30,1),
+      u("Milwer",12,"1d6+2",5,4,"Gybyl–Hawlyr Rhyfle","Leader (2/3)",28,1),
+      u("Yawdryl",12,"2d6-1",5,4,"Gybyl–Hawlyr Rhyfle","Leader (3/4)",30,1)],
+    "Attached Specialist":[
+      u("Shotgunner",12,"1d6+2",5,4,"Rg7/7 Shotgun","",35,2)],
+    "Specialist":[
+      u("Trench Ferryts",13,"2d6",5,4,"Trench Pistol","Trench Armor, Bombardier, AT Grenades",44,1),
+      u("Trench Ferryts (Shotgun)",13,"1d6+2",5,4,"Rg7/7 Shotgun","Trench Armor",39,2),
+      u("Trench Ferryts Yawdryl",13,"2d6-1",5,4,"Moog-C SMG","Trench Armor, Scout (3/3)",48,1)],
+    "Cavalry":[
+      u("Cavalry Scout Rhyfler",12,"1d6+1","8/6",4,"Gybyl–Hawlyr, Pistol","Cadier, Saddle-born",42,2,{key:"cav",dmg:2,dis:"Sk 12 · Mt 1d6+2 · MA 5 · T 4"}),
+      u("Cavalry Scout Yawdryl",13,"1d6+1","8/6",4,"Gybyl–Hawlyr, Pistol","Cadier, Saddle-born, "+IP+" (1)",52,1,{key:"cavy",dmg:2,dis:"Sk 13 · Mt 1d6+2 · MA 5 · T 4 · Leader (2/4)",note:"One per 300 pts. Removes the FA limit on Cavalry Scout Rhyflers."})],
+    "Heavy Weapon Crews":[
+      v("Snyprod HMG-7U Crew",65,2,"Crew 3 · Sk 12 · T 4 · D 2 · Break 1 · MA 4 · R8 45° HMG · Carriage, Gun Shield (-2)")]
+  },
+  unlocks:{cavy:["cav"]}, rules:c=>[]},
+
+{ id:"crusaders", name:"Crusaders", page:18,
+  weapons:CRUSADER_WEAPONS,
+  cats:{
+    "Standard":[
+      u("Rhyfler",12,"1d6+2",5,4,"Bogen","Support",25,null),
+      u("Rhyfler (Ryshi)",12,"2d6-1",5,4,"Ryshi","",30,3),
+      u("Squad Marksquar",12,"1d6+2",5,4,"Bogen","Dead-eye",27,1),
+      u("Milwer",12,"1d6+2",5,4,"Bogen","Leader (2/3), Support",28,1),
+      u("Yawdryl",12,"1d6+2",5,4,"Bogen","Leader (3/4), Support",30,1)],
+    "Attached Weapon Teams":[
+      u("LMG Rhyfler",12,"1d6+2",5,4,"H-11a","",35,1),
+      u("Torpedo Rhyfler",12,"1d6+1",5,4,"Splagen Torpedo","",39,2),
+      u("Weapon Team Loader",12,"1d6+1",5,4,"Bogen","",28,null)],
+    "Command":crusaderCommand("Leader (5/4)",36),
+    "Specialist":crusaderSpecialists(),
+    "Cavalry":[
+      u("Bicycle Cook",12,"1d6+1",7,4,"Pistol","Bicycle",38,1,{dmg:1,dis:"Sk 12 · Mt 1d6+1 · MA 5 · T 4 · Pistol · Medic"}),
+      u("Cavalry Rhyfler",12,"2d6","8/6",4,"Sabre, Sio-Cly Derringer","Cadier",50,2,{key:"cav",dmg:2,dis:"Sk 12 · Mt 2d6 · MA 5 · T 4"}),
+      u("Cavalry Yawdryl",13,"2d6","8/6",4,"Sabre, Sio-Cly Derringer","Cadier",56,1,{key:"cavy",group:"cavoff",dmg:2,dis:"Sk 13 · Mt 2d6+1 · MA 5 · T 4 · Leader (2/4)",note:"One Cavalry Officer per 300 pts."}),
+      u("Cavalry Scout Rhyfler",12,"2d6-2","8/6",4,"Sabre, Dinas Carbine","Cadier",40,2,{key:"cavs",dmg:2,dis:"Sk 12 · Mt 2d6-1 · MA 5 · T 4"}),
+      u("Cavalry Scout Yawdryl",13,"2d6-1","8/6",4,"Sabre, Dinas Carbine","Cadier",50,1,{key:"cavsy",group:"cavoff",dmg:2,dis:"Sk 13 · Mt 2d6+1 · MA 5 · T 4 · Leader (2/4)",note:"One Cavalry Officer per 300 pts."}),
+      u("Cavalry is-Caerten",12,"2d6-1","8/6",4,"Sabre, Grifkis","Cadier, "+IP+" (3)",55,1,{key:"cavc",group:"cavoff",dmg:2,dis:"Sk 12 · Mt 2d6-1 · MA 5 · T 4 · "+IP+" (1)",note:"One Cavalry Officer per 300 pts. Officers remove the FA limit on Cavalry and Cavalry Scout Rhyflers."})],
+    "Heavy Weapon Crews":[
+      v("AUM E4 Heavy Machinegun Crew",125,1,"Crew 3 · Sk 12 · T 5 · D 3 · Break 2 · MA 4 · HMG 45° · Gun Shield (-3)")],
+    "Vehicles & Tractors":[
+      veh.pyngo(),veh.naebon(),veh.naebonCmd(),veh.drince(),veh.krassyl(),
+      v("Ailthean (Krynger 78mm)",130,null,"Tracked · Crew 3 · Sk 12 · MA 4/3 · Turret · 78mm Gun 90° Slow Reload, Blast (Medium, 2d6)"),
+      v("Ailthean (Krynger Mk.2)",130,null,"Tracked · Crew 3 · Sk 12 · MA 4/3 · Turret · 78mm Rhyfled Gun 90° Slow Reload, Blast (S, 2d6), Precision Fire"),
+      v("Orythil Squad Tractor",65,1,"Tracked · Crew 1 · Sk 12 · MA 4/3 · Turret, Lumbering · 108mm “Line-sweeper” R8 45° Blast (Large, 1d6+1)")]
+  },
+  unlocks:{cavy:["cav","cavs"],cavsy:["cav","cavs"],cavc:["cav","cavs"]},
+  rules:c=>[
+    c.need("master","caerten","Master Yawdryl requires a Caerten."),
+    c.min("try",["tr"],2,"Trench Raider Yawdryl requires at least two Trench Raiders."),
+    c.min("pfy",["pf1","pf2"],2,"Pathfinder Yawdryl requires at least two Pathfinders."),
+    c.min("pfc",["pf1","pf2"],2,"Pathfinder is-Caerten requires at least two Pathfinders."),
+  ]},
+
+{ id:"fidwog", name:"Fidwog", page:25,
+  weapons:[W("Pistol",4,-1),W("Sprygyt Mk3 “Sketych”",6,-2),W("Bensa F6",6,-2,"Select Fire (2), Large Caliber"),W("FF10",4,-2,"Shotgun"),W("is-Haem Long Rhyfle",10,-3),W("M8-c MMG",8,-3,"Automatic (1), Braced, Heavy (2, 3)"),W("GMK4 Lance","6\" only","NA","Grafaenk Lance")],
+  cats:{
+    "Standard":[
+      u("Gaefyn",12,"1d6+1",5,4,"Sketych Rifle","Support",25,null),
+      u("han-Gaefyn",12,"1d6+1",5,4,"Bensa LMG","",30,1),
+      u("Yawdryl",13,"1d6+1",5,4,"Sketych Rifle","Leader (4/6)",35,1)],
+    "Attached Squad Tractor":[
+      v("Fynrydhad Squad Tractor",60,2,"Crew 1 · Sk 12 · MA 5/3 · Turret, Agile · M8-c MMG R8 90° Automatic (1) · May join the Yawdryl's Group Move")],
+    "Command":[
+      u("is-Caerten",13,"2d6",5,4,"Pistol, Mace","Leader (2/8)",32,1),
+      u("Caerten",12,"2d6",5,4,"Pistol, Mace","Leader (2/5), "+IP+" (2), Ranged (+1)",38,1),
+      u("Master Yawdryl",13,"1d6+1",5,4,"Sketych Rifle","Leader (4/8)",40,1),
+      u("Standard Bearer",null,null,5,4,null,null,29,1,{note:"Only one per 300 points.",loadouts:[L(12,"1d6+2","Pistol","Standard",29),L(12,"1d6+1","Sketych Rifle","Standard",32)]}),
+      u("Squirrel Messenger",null,null,5,4,null,null,29,1,{note:"Only one per 300 points.",loadouts:[L(12,"1d6+2","Pistol","PykPyk (3)",29),L(12,"1d6+1","Sketych Rifle","PykPyk (3)",32)]}),
+      u("Cook",null,null,5,4,null,null,30,1,{note:"Only one per 300 points.",loadouts:[L(12,"1d6+2","Pistol","Medic",30),L(12,"1d6+1","Sketych Rifle","Medic",32)]}),
+      u("Musician",12,"1d6+1",5,4,"Pistol","Musician (4)",30,1),
+      u("Crown Milwer",12,"1d6+1",5,4,"Sketych Rifle","Leader (3/5), Support",32,1)],
+    "Specialist":[
+      u("Lancer",13,"1d6",5,4,"Grafaenk Mk4 Lance","",35,2),
+      u("Miner",13,"2d6",5,4,"FF10, Pickaxe","Hardened",40,2),
+      u("Miner (AT)",13,"2d6+1",5,4,"Pistol, Pickaxe","Infiltrate, AT Grenades",45,2),
+      u("Marksquar",12,"1d6+1",5,4,"is-Haem Long Rhyfle","Dead-eye",30,1),
+      u("Fydo",12,"2d6",8,4,"Teeth and Claws","Leap (2), Pack (3)",22,2)],
+    "Cavalry":[
+      u("Gun Scouts",12,"1d6+1","7/5",5,"Pistol, M8-c MMG","Cadier",65,1,{dmg:2,dis:"Rider: Sk 12 · Mt 1d6+1 · MA 5 · T 4 · Pistol. Gunner: Sk 12 · Mt 1d6+1 · MA 5 · T 4 · M8-c MMG",note:"M8-c MMG counts as Braced and ignores Heavy while mounted."}),
+      u("Mounted Caerten",12,"2d6-1","7/5",5,"Mace, Pistol","Cadier, "+IP+" (3), Melee (+1)",75,1,{dmg:2,dis:"Officer: Sk 12 · Mt 2d6 · MA 5 · T 4 · Mace, Pistol · "+IP+" (2), Melee (+1). Rider: Sk 12 · Mt 1d6+1 · Pistol"})],
+    "Vehicles & Tractors":[
+      v("Shaedyn",125,null,"Tracked · Crew 3 · Sk 12 · MA 4/3 · Turretless · 51x15 Rifled Gun 45° Slow Reload, Blast (2d6, template size as printed: “Slow”), Precision Fire")]
+  },
+  unlocks:{}, rules:c=>[]},
+
+{ id:"aber", name:"Western Arnyara / Aber", page:28,
+  weapons:[W("MAR SMG",6,-2),W("KEEGY Hvy Rhyfle",8,-3,"Large Caliber"),W("Gree Pistol",4,-1),W("PYN-64 Bolt Action Rhyfle",10,-3,"Large Caliber, Bolt Action"),W("Derringer",2,-1,"Large Caliber"),W("Carbine",6,-2),W("Deck-Swabber Rhyfle Grenades",6,"N/A","Indirect Fire, Blast (Medium, 1d6+2)"),W("Recoilless Gun",6,-2,"Blast (S, 2d6), Slow Reload")],
+  cats:{
+    "Standard":[
+      u("Able",11,"1d6",5,4,"MAR SMG","Support",19,null),
+      u("Able (Blade)",11,"2d6",5,4,"GREE Pistol, Hynflaed Blade","Melee (+1)",21,null),
+      u("Able (2 Pistols)",11,"2d6",5,4,"2 GREE Pistols","Multi-Attack (2)",25,2),
+      u("Able (KEEGY)",11,"1d6+1",5,4,"KEEGY Heavy Rhyfle","",25,3),
+      u("Able First Class",12,"1d6+1",5,4,"MAR SMG","Support",25,1),
+      u("Mate",12,"2d6+1",5,4,"GREE Pistol, Answyth Blade","Leader (2/3), Onslaught",31,1),
+      u("Bosun",12,"1d6+2",5,4,"MAR SMG","Leader (3/4), Onslaught",33,1)],
+    "Specialist & Command":[
+      u("Sharpshooter",12,"1d6+1",5,4,"PYN-64 Rhyfle","Infiltrate",34,1),
+      u("Askyldae",11,"2d6",6,4,"MAR SMG, Answyth Blade","Parry, Melee (+1)",36,2),
+      u("Askyldae (AT)",11,"2d6-1",6,4,"MAR SMG, AT Grenades","Ranged (+1), Hardened",40,2),
+      u("Askyldae Bosun",12,"2d6-1",6,4,"MAR SMG, Answyth Blade","Melee (+1), Leader (3/4), Onslaught",46,1),
+      u("Flalhund Fydos",11,"2d6",8,4,"Teeth and Claws","Leap (2), Pack (3)",18,2),
+      u("Informant",11,"1d6+2",5,4,"Derringer","Infiltrate, Pykpyk (1)",22,2),
+      u("Jollies",11,"1d6+2",5,4,"Carbine, Deck-Swabber","",22,3),
+      u("Mechanic",11,"2d6",5,4,"Wrench","Wallop, Tune Up (3)",32,1),
+      u("House Lord",12,"2d6+2",5,4,"GREE Pistol, Answyth Blade","Leader (2/5), "+IP+" (3)",36,1)],
+    "Autocycles":[
+      u("Autocycle Vedette",12,"1d6+1","7/6",6,"GREE Pistol, MAR SMG","Rattleped",38,2,{key:"ved",dmg:2,dis:"Sk 12 · Mt 1d6+1 · MA 5 · T 4"}),
+      u("Autocycle Sharpshooter Vedette",12,"1d6+1","7/6",6,"PYN-64 Rhyfle","Rattleped, Ranged (-2)",42,1,{dmg:2,dis:"Sk 12 · Mt 1d6+1 · MA 5 · T 4 · PYN-64 Rhyfle"}),
+      u("Autocycle Anti-Tractor Vedette",12,"1d6+1","7/6",6,"Recoilless Gun, GREE Pistol","Rattleped",45,1,{dmg:2,dis:"Sk 12 · Mt 1d6+1 · MA 5 · T 4 · GREE Pistol"}),
+      u("Autocycle Vedette Bosun",12,"1d6+1","7/6",6,"GREE Pistol, MAR SMG","Rattleped",44,1,{key:"vedb",dmg:2,dis:"Sk 12 · Mt 1d6+1 · MA 5 · T 4 · Leader (3/4), Onslaught",note:"Removes the FA limit on Autocycle Vedettes (not Sharpshooter / Anti-Tractor)."})],
+    "Vehicles & Tractors":[
+      v("Daen-fen",125,null,"Tracked · Crew 3 · Sk 11 · MA 4/3 · Turret, Closed Hull · 84mm Smoothbore 90° Slow Reload, Blast (Medium, 2d6), Anti-Tractor")]
+  },
+  unlocks:{vedb:["ved"]}, rules:c=>[]},
+
+{ id:"gwynt", name:"Principality of Gwynt", page:30,
+  weapons:[W("Harlech",8,-3),W("Doru",4,-1,"Select Fire (2)"),W("Blunderbuss",4,-1,"Shotgun, Slow Reload"),W("Harlech Carbine",6,-2),W("SG-3 Scattergun",12,"N/A","Scattergun, Large Caliber"),W("Pistol",4,-1)],
+  cats:{
+    "Standard":[
+      u("Rhyfler",12,"2d6-1",5,4,"Harlech","Steady Under Fire",28,null),
+      u("Grenadier",12,"2d6-1",5,4,"Harlech","Bombardier",30,2),
+      u("Milwer",12,"1d6+1",5,4,"Doru","Leader (2/3)",32,1),
+      u("Yawdryl",13,"2d6",5,4,"Doru, Blade","Leader (3/4)",38,1)],
+    "Attached Specialist":[
+      u("Scattergunner",12,"1d6+1",5,4,"SG-3","",34,2)],
+    "Specialist":[
+      u("Courier",13,"2d6",6,4,"Harlech Carbine w/Bayonet","Skirmisher",42,3),
+      u("Courier Gunner",13,"1d6+2",6,4,"Blunderbuss","Skirmisher",40,1),
+      u("Courier Yawdryl",13,"2d6",6,4,"Doru, Sword","Scout (2/4), Skirmisher",50,1)],
+    "Command":coftyrCommand(),
+    "Cavalry":[
+      u("Cavalry Rhyfler",12,"2d6+1","8/6",4,"Lance, Pistol","Cadier",42,2,{key:"cav",dmg:2,dis:"Sk 12 · Mt 2d6-1 · MA 5 · T 4 · Pole-arm"}),
+      u("Cavalry Scout Rhyfler",12,"2d6-2","8/6",4,"Harlech Carbine","Cadier",48,2,{key:"cavs",dmg:2,dis:"Sk 12 · Mt 1d6+2 · MA 5 · T 4"}),
+      u("Cavalry Fyrshog",13,"2d6","7/5",5,"Fyrshog’s Axe","Cadier, Brutal Attack",46,1,{key:"fyr",dmg:2,dis:"Sk 13 · Mt 2d6 · MA 5 · T 4 · Veteran, Killing Strike",note:"May use Veteran to clear Rattled."}),
+      u("Cavalry Yawdryl",13,"2d6+1","8/6",4,"Lance, Pistol","Cadier, Melee (+1)",52,1,{key:"cavy",dmg:2,dis:"Sk 13 · Mt 2d6 · MA 5 · T 4 · Saber, Pistol · Leader (2/4)",note:"One per 300 pts. Removes the FA limit on all other Cavalry and Fyrshog."})],
+    "Heavy Weapon Crews":[
+      veh.rco(),
+      v("CH11 Rotary Shotgun Crew",70,1,"Crew 2 · Sk 12 · T 4 · D 2 · Break 1 · MA 5 · Template Cone 45° HSG")],
+    "Vehicles & Tractors":[
+      veh.aerthyn(),veh.kryndyl(),veh.fygnaek(),veh.trom(),
+      v("Aerfen",125,null,"Tracked · Crew 3 · Sk 12 · MA 4/3 · Turretless · 82mm Lynis Tube Mk2 90° Slow Reload, Blast (Medium, 2d6), Anti-Tractor")]
+  },
+  unlocks:{cavy:["cav","cavs","fyr"]},
+  rules:c=>[
+    c.need("master","caerten","Master Yawdryl requires a Caerten."),
+    c.need("sbdoru","caerten","Standard Bearer (Doru) requires a Caerten."),
+  ]},
+
+{ id:"toulmore", name:"Crusaders of Toulmore", page:35,
+  weapons:[...CRUSADER_WEAPONS.filter(w=>!["Sio-Cly Derringer","Splagen Torpedo"].includes(w.n)),W("Harlech",8,-3),W("MTR(22)",10,"N/A","Braced, Indirect Fire, Blast (Medium, 2d6-1)"),W("H-54 LMG",8,-3,"Braced, Loader, Automatic (2)")],
+  cats:{
+    "Standard":[
+      u("Rhyfler",13,"1d6+2",5,4,"Bogen","Support, Veteran",35,null),
+      u("Rhyfler (Ryshi)",13,"2d6-1",5,4,"Ryshi","Veteran",40,3),
+      u("Squad Marksquar",13,"1d6+2",5,4,"Harlech","Veteran, Dead-eye",37,1),
+      u("Milwer",13,"1d6+2",5,4,"Bogen","Veteran, Support, Leader (2/3)",35,1),
+      u("Yawdryl",13,"1d6+2",5,4,"Bogen","Veteran, Support, Leader (3/4)",40,1)],
+    "Attached Weapon Teams":[
+      u("LMG Rhyfler",13,"1d6+2",5,4,"H-11a","Veteran",45,1),
+      u("LMG Team Loader",13,"1d6+1",5,4,"Bogen","Veteran",35,null),
+      u("Mortar Rhyfler",13,"1d6",4,4,"MTR(22)","Veteran",45,1)],
+    "Specialist":[
+      u("Pathfinder",13,"2d6+1",6,4,"Axe, Gorga Mod(2)","Scout (1/3), Killing Strike",44,2),
+      u("Wysp Tracker",13,"2d6-1",6,4,"Harlech, Hunting Wysp","Hunting Wysp, Skirmisher",38,2),
+      u("Pathfinder Yawdryl",13,"2d6+1",6,4,"Axe, Gorga Mod(2)","Skirmisher, Killing Strike, "+IP+" (1)",50,1),
+      u("Flalhund Fydos",11,"2d6",8,4,"Teeth and Claws","Leap (2), Pack (3)",18,3)],
+    "Command":crusaderCommand("Veteran, Élan, Leader (5/4)",42),
+    "Cavalry Dragoons":[
+      u("Dragoon Marksquar",13,"1d6+1","8/6",4,"Harlech","Cadier, Ranged (-2)",47,1,{key:"dr1",dmg:2,dis:"Sk 13 · Mt 1d6+2 · MA 5 · T 4 · Veteran, Dead-eye"}),
+      u("Dragoon Gunner",13,"1d6+1","8/6",4,"H-54 LMG","Cadier, Ranged (-2)",55,1,{key:"dr2",dmg:2,dis:"Sk 13 · Mt 1d6+1 · MA 5 · T 4 · Veteran",note:"H-54 gets no Loader bonus if either rhyfler is mounted."}),
+      u("Dragoon Loader",13,"1d6+1","8/6",4,"Dinas Carbine","Cadier",45,1,{key:"dr3",dmg:2,dis:"Sk 13 · Mt 1d6+2 · MA 5 · T 4 · Veteran"}),
+      u("Cavalry Dragoon",13,"1d6+1","8/6",4,"Dinas Carbine","Cadier",45,null,{key:"dr4",dmg:2,dis:"Sk 13 · Mt 1d6+2 · MA 5 · T 4 · Veteran, Support"}),
+      u("Dragoon Yawdryl",13,"2d6-1","8/6",4,"Sabre, Dinas Carbine","Cadier",55,1,{key:"dry",dmg:2,dis:"Sk 13 · Mt 2d6+1 · MA 5 · T 4 · Leader (2/4), Veteran, Support",note:"Removes the two-Dragoons-per-300 limit."})],
+    "Heavy Weapon Crews":[
+      v("D2-A Heavy Shotgun Crew",75,1,"Crew 3 · Sk 12 · T 4 · D 3 · Break 2 · MA 4 · Template Cone 45° HSG · Gun Shield (-1)")],
+    "Vehicles & Tractors":[
+      veh.pyngo(),veh.naebon(),veh.naebonCmd(),veh.drince(),veh.krassyl(),
+      v("Twaenhyr",140,null,"Tracked · Crew 3 · Sk 12 · MA 5/3 · Turret, Agile · 72mm TLZ-RT 90° Slow Reload, Blast (Medium, 2d6), Precision Fire")]
+  },
+  unlocks:{},
+  rules:c=>[
+    c.need("master","caerten","Master Yawdryl requires a Caerten."),
+    c.has("dry")?null:c.cap(["dr1","dr2","dr3","dr4"],2,"No more than 2 Cavalry Dragoons per 300 pts without a Dragoon Yawdryl."),
+  ]},
+
+{ id:"ergydiwr", name:"Ergydiwr", page:41,
+  weapons:[W("Tefsyn Infantry Rhyfle",8,-3),W("Cidderach LMG",8,-3,"Automatic (1), Braced"),W("Pistol",4,-1)],
+  cats:{
+    "Standard":[
+      u("Rhyfler",12,"2d6-1",5,4,"Tefsyn Rhyfle","Support",25,null),
+      u("Rhyfler (Cidderach)",12,"1d6+2",5,4,"Cidderach LMG","",32,1),
+      u("Milwer",12,"1d6+2",5,4,"Cidderach LMG","Leader (2/3)",35,1),
+      u("Yawdryl",13,"2d6",5,4,"Tefsyn Rhyfle","Leader (3/4)",33,1)],
+    "Command":[
+      u("is-Caerten",12,"2d6+1",5,4,"Mace, Pistol","Leader (3/5), Melee (+1)",35,1),
+      u("Caerten",12,"2d6",5,4,"Pistol, Sword",IP+" (3), Melee (+1)",38,1),
+      u("Master Yawdryl",12,"1d6+2",5,4,"Cidderach LMG","Leader (5/4)",36,1),
+      u("Cook",12,"1d6+2",5,4,"Tefsyn Rhyfle","Medic",30,1),
+      u("Musician",12,"2d6",5,4,"Tefsyn Rhyfle","Musician (4)",32,1),
+      u("Standard Bearer",12,"1d6+2",5,4,"Tefsyn Rhyfle","Standard",30,1),
+      u("Squirrel Handler",12,"1d6+2",5,4,"Tefsyn Rhyfle","Pykpyk (3)",30,1)],
+    "Specialist":[
+      u("Trench Raider",13,"2d6+1",6,4,"Pistol, Billhook Knife","Bombardier, Infiltrate",46,3),
+      u("Trench Raider Yawdryl",13,"2d6+1",6,4,"Pistol, Billhook","Leader (3/4), Infiltrate, Pole-arm",52,1)],
+    "Tyllwr Autopeds":[
+      u("Autoped Rhyfler",12,"1d6+1","8/6",5,"Pistol","Rattleped",30,3,{key:"ap",dmg:2,dis:"Sk 12 · Mt 1d6+2 · MA 5 · T 4"}),
+      u("Autoped Yawdryl",12,"1d6+1","8/6",5,"Pistol","Rattleped",34,1,{key:"apy",dmg:2,dis:"Sk 12 · Mt 1d6+2 · MA 5 · T 4 · Leader (2/4)",note:"Removes the FA limit on Autoped Rhyflers."})],
+    "Heavy Weapon Crews":[
+      v("Hulbough Field Gun Crew",50,2,"Crew 2 · Sk 12 · T 4 · D 2 · MA 4 · R12 45° Blast (Medium, 1d6+2) · Carriage, Slow Reload")]
+  },
+  unlocks:{apy:["ap"]}, rules:c=>[]},
+
+{ id:"gloam", name:"Rhyflers of Gloam Hyyn", page:43,
+  weapons:[W("Pistol",4,-1),W("Harlech Carbine",6,-2),W("Doru",4,-1,"Select Fire (2)"),W("Cryfen",8,-3,"Automatic (2), Loader"),W("Blunderbuss",4,-1,"Shotgun, Slow Reload"),W("Paired Flyntlock Pistols",4,-1,"Large Caliber")],
+  cats:{
+    "Standard":[
+      u("Rhyfler",12,"2d6-1",5,4,"Harlech Carbine","Support",25,null),
+      u("Trapper",13,"2d6-1",5,4,"Harlech Carbine","Skirmisher, Trapper",36,1),
+      u("Milwer",12,"1d6+2",5,4,"Cryfen","Leader (2/3)",34,1),
+      u("Yawdryl",12,"1d6+2",5,4,"Doru","Leader (3/5), The Gloam has Eyes",38,1),
+      u("Sarf-cyn Handler",12,"2d6",5,4,"Harlech Carbine, Goad","Scout (2/6)",29,1,{note:"May only Group Move / Scouting Party with Sarf-cyn."}),
+      u("Sarf-cyn",13,"2d6",6,4,"Teeth and Claws","Creature, Skirmisher, Taste for Squirrel",22,2,{note:"A Handler is not required."})],
+    "Specialist":[
+      u("Marksquar",12,"1d6+1",5,4,"Harlech Carbine","Dead-eye",28,2),
+      u("Poacher",12,"1d6+1",5,4,"Blunderbuss","",32,1),
+      u("Buccaneer",12,"2d6",5,4,"Paired Flyntlock Pistols","Multi-Attack (2)",36,1),
+      u("Bootlegger",12,"1d6+2",5,4,"Hatchet, Pistol","AT Grenades, Skirmisher",40,1)],
+    "Command":[
+      u("is-Caerten",12,"2d6",5,4,"Pistol, Sword","Leader (2/5)",30,1),
+      u("Standard Bearer",12,"1d6+2",5,4,"Doru","Standard",35,1),
+      u("Squirrel Handler",12,"1d6+1",5,4,"Harlech Carbine","PykPyk (3)",30,1),
+      u("Cook",12,"1d6+1",5,4,"Harlech Carbine","Medic",30,1),
+      u("Musician",12,"1d6+2",5,4,"Harlech Carbine","Musician (4)",30,1)],
+    "Skirmish Riders":[
+      u("Pistoleer",12,"2d6-1","8/6",4,"Paired Flyntlock Pistols","Multi-Attack (2), Cadier",44,2,{key:"pis",dmg:2,dis:"Sk 12 · Mt 2d6 · MA 5 · T 4 · Multi-Attack (2)"}),
+      u("Pistoleer Yawdryl",13,"2d6-1","8/6",4,"Paired Flyntlock Pistols","Multi-Attack (2), Cadier",49,1,{key:"pisy",dmg:2,dis:"Sk 13 · Mt 2d6 · MA 5 · T 4 · Multi-Attack (2), Leader (2/4)",note:"One per 300 pts. Removes the FA limit on Pistoleers."})],
+    "Vehicles & Tractors":[
+      v("Squeedle",65,1,"Tracked · Crew 2 · Sk 12 · MA 6/4 · Turretless, Agile, Scouting Vehicle · 44mm Rifled Gun R8 45° Blast (Small, 2d6-1), Precision Fire")]
+  },
+  unlocks:{pisy:["pis"]}, rules:c=>[]},
+
+{ id:"hvr", name:"Hoblyn Valley Rangers", page:46,
+  weapons:[W("Pistol",4,-1),W("Sprygyt Mk3 “Sketych”",6,-2),W("“Fthyll” Hunting Rhyfle",10,"NA","Large Caliber"),W("Bensa F6",6,-2,"Select Fire (2), Large Caliber"),W("FF10 Shotgun",4,-2,"Shotgun"),W("is-Haem Long Rhyfle",10,-3),W("GMK4 Lance","6\" only","NA","Grafaenk Lance"),W("Smoke Pots",10,"NA","Blast (Large, 1d6-1), Smoke Pot")],
+  cats:{
+    "Standard":[
+      u("Gaefyn",10,"1d6+1",5,4,"Sketych","Support, Cautious",18,null),
+      u("Gaefyn (Fthyll)",10,"1d6+1",5,4,"Fthyll","Cautious",22,2),
+      u("han-Gaefyn",10,"1d6+1",5,4,"Bensa LMG","Cautious",28,1),
+      u("Yawdryl",11,"1d6+1",5,4,"Sketych","Leader (3/6), Cautious",25,1)],
+    "Attached Squad Tractor":[
+      v("Fynrydhad “Slug” Squad Tractor",65,2,"Crew 1 · Sk 11 · MA 4/3 · Turret, Agile · Anti-Tractor Rhyfle R8 90° Large Caliber, Anti-Tractor · May join the Yawdryl's Group Move")],
+    "Specialist (Gamesquar & Staff)":[
+      u("Gamesquar",null,null,5,4,null,null,34,1,{key:"gs",note:"Only one Gamesquar per 300 points.",loadouts:[
+        L(12,"2d6","Shotgun, Dirk","Scout (3/4), Retinue (2)"),
+        L(12,"2d6","Sketych, Dirk","Leader (3/4), Retinue (4)")]}),
+      u("Bushbuck",12,"1d6+1",5,4,"is-Haem Long Rhyfle","Staff, Infiltrate",28,2,{key:"st1"}),
+      u("Flushing Bucks",11,"1d6+1",5,4,"Sketych, Smoke Pots","Staff",26,2,{key:"st2"}),
+      u("Kennel Master",11,"1d6+1",5,4,"Sketych","Staff, Pack Leader (4)",28,2,{key:"st3"}),
+      u("Fydo Coursers",11,"2d6-2",8,4,"Teeth and Claws","Creature, Leap (2), Pack (2)",18,2,{key:"fydo"})],
+    "Cavalry":[
+      u("Noblebuck Lancer",12,"1d6+1","7/5",5,"Pistol, GMK4 Lance","Cadier, Retinue (1), Grafaenk Lance",65,1,{key:"nbl",dmg:2,dis:"Noblebuck: Sk 12 · Mt 1d6+1 · MA 5 · T 4 · Pistol, GMK4 Lance · Leader (4/6). Rider: Sk 12 · Mt 1d6+1 · Pistol"})],
+    "Heavy Weapon Crews":[
+      v("HVR Hunting Party",85,1,"Crew 4 · Sk 12 · T 4 · D 4 · MA 5 · Heirloom Hunting Rhyfle R8 Bolt-Action · Rapid-Fire Revolving Rhyfle R8 Automatic (2) · Antique Faerf Gun R6 Large Caliber",{noDouble:true,note:"Only one per patrol."})],
+    "Vehicles":[
+      v("“Beer Run” Gofda Crawler",65,1,"Crew 3 · Sk 11 · MA 4/3 · T 5 · Casganarwyn (Inspiring Presence d3) · M8-c MMG R8 90° Automatic (0), Rear Facing")]
+  },
+  unlocks:{st3:["fydo"]},
+  rules:c=>{
+    const ret=c.entries.reduce((s,e)=>{
+      if(e.key==="gs") return s+(e.loadout===1?4:2);
+      if(e.key==="nbl") return s+1;
+      return s;},0);
+    const staff=c.count("st1")+c.count("st2")+c.count("st3");
+    return [staff>ret?`Staff rhyflers (${staff}) exceed Retinue slots (${ret}). Gamesquar gives 2 or 4, Noblebuck Lancer gives 1.`:null];
+  }},
+
+{ id:"maebwysh", name:"Maebwysh", page:50,
+  weapons:[W("Janglar Battle Rhyfle",8,-2),W("Jokyn SMG",6,-2),W("Pistol",4,-1),W("Hand Cannon",4,-1,"Large Caliber"),W("Splagen B.e",6,"N/A","Loader, AP Shell (Medium, 1d6+1), AT Shell (Small, 2d6)"),W("Ceremonial Spear",4,"N/A","Thrown Weapon")],
+  cats:{
+    "Standard":[
+      u("Rhyfler",12,"1d6+1",5,4,"Jokyn SMG","Support",25,null),
+      u("Rhyfler (Janglar)",12,"1d6+2",5,4,"Janglar Battle Rhyfle","Blunt Rounds",28,3),
+      u("Milwer",12,"2d6+2",5,4,"Jokyn SMG, Ceremonial Spear","Leader (2/3), Pole-arm",29,1),
+      u("Yawdryl",12,"2d6+1",5,4,"Pistol, Sword","Leader (3/4)",30,1)],
+    "Specialist":[
+      u("Torpedo Rhyfler",12,"1d6+1",5,4,"Splagen B.e","",40,2),
+      u("Loader",12,"1d6+1",5,4,"Pistol","Switch Ammo",28,null),
+      u("Trench Raider",13,"2d6",5,4,"Jokyn SMG","Trench Armor, Parry",32,3),
+      u("Trench Raider Yawdryl",13,"2d6",5,4,"Hand Cannon","Leader (3/4), Parry, Trench Armor",40,1)],
+    "Command":[
+      u("is-Caerten",12,"1d6+2",5,4,"Pistol","Leader (3/6)",31,1),
+      u("Caerten",12,"1d6+2",5,4,"Pistol","Leader (2/5), "+IP+" (2)",34,1),
+      u("Master Yawdryl",13,"2d6",5,4,"Jokyn SMG","Leader (5/4)",36,1),
+      u("Cook",12,"1d6+2",5,4,"Jokyn SMG","Medic",30,1),
+      u("Musician",12,"1d6+2",5,4,"Jokyn SMG","Musician (4)",30,1),
+      u("Standard Bearer",12,"1d6+2",5,4,"Jokyn SMG","Standard",30,1),
+      u("Squirrel Handler",12,"1d6+2",5,4,"Jokyn SMG","PykPyk (3)",30,1)],
+    "Cavalry":[
+      u("Lancer",12,"2d6+1","8/6",4,"Lance, Pistol","Cadier",42,3,{key:"lan",dmg:2,dis:"Sk 12 · Mt 2d6-1 · MA 5 · T 4 · Pole-arm"}),
+      u("Lancer Yawdryl",13,"2d6+1","8/6",4,"Lance, Pistol","Cadier",49,1,{key:"lany",dmg:2,dis:"Sk 13 · Mt 2d6 · MA 5 · T 4 · Saber, Pistol · Leader (2/4)",note:"One per 300 pts. Removes the FA limit on Lancers."})],
+    "Vehicles":[
+      v("Thalvar Combat Wagon",70,1,"Armored, Wheeled · Crew 1 · Sk 12 · MA 6/3 · Turret, Agile · 72mm Cannon R8 90° Blast (Medium, 2d6-1) · Wheels(3) Hull(2) Engine(2)")]
+  },
+  unlocks:{lany:["lan"]}, rules:c=>[]},
+
+{ id:"tollyn", name:"Tollyn Maeryn", page:53,
+  weapons:[W("Bostad rev53 Rhyfle",8,-3),W("Rhyfle Grenades",8,"N/A","Indirect Fire, Blast (Medium, 1d6+2)"),W("AuP rev27 SMG",6,-2),W("Bolt-Action Rhyfle",10,-2,"Bolt Action"),W("AuS rev44 LMG",8,-3,"Automatic (1), Braced"),W("Single-Action Revolver",4,-1,"Bolt Action"),W("Grifkis",4,-1,"Shotgun"),W("Sio-Cly Derringer",4,-1,"Shotgun"),W("Gorga MOD(2)",4,-2,"Shotgun"),W("Bogen",6,-2)],
+  cats:{
+    "Militia":[
+      u("Militia Rhyfler",10,"1d6+2",5,4,"Bostad rev53","Green, Support",18,null,{key:"mil"}),
+      u("Militia Grenadier",10,"1d6+2",5,4,"Bostad rev53, Rhyfle Grenades","Green",22,2),
+      u("Militia Gunner",10,"1d6+2",5,4,"AuS rev44 LMG","Green",26,2,{key:"gun"}),
+      u("Milwer",null,null,5,4,null,null,28,1,{key:"milw",note:"One Milwer per 300 points.",loadouts:[
+        L(11,"2d6-1","AuP rev27 SMG","Leader (2/3)",28),
+        L(11,"2d6-1","AuS rev44 LMG",IP+" (1), Burly",33)]}),
+      u("Auld Buck Yawdryl",null,null,5,4,null,null,33,1,{note:"One per 300 points.",loadouts:[
+        L(12,"2d6-1","Bostad rev53","Leader (3/5), Support"),
+        L(12,"2d6-1","AuP rev27 SMG","Leader (3/5)")]}),
+      u("Auld Buck Veteran",12,"2d6+1",5,4,"Single-Action Revolver","Leader (3/5), “Like This!!”",45,1),
+      u("Militia Pykpluckers",11,"1d6+2",5,4,"Bostad rev53","Communications",25,1),
+      u("Home Dyna",11,"—",5,4,"Mothcakes","Home Army",30,1),
+      u("Irascible Lone Buck",13,"2d6",6,4,"Bolt Action Rhyfle","Infiltrate, Resilient",45,1),
+      u("Crusader “Advisor”",12,"2d6-1",5,4,"Grifkis","Leader (3/6)",36,1,{key:"adv",note:"Lets you add up to 2 Crusader Specialists. Advisor + Specialists may not exceed your Militia Rhyflers' points."})],
+    "Crusader Specialists (via Advisor)":crusaderSpecialists("x_").map(x=>({...x,ally:true})),
+    "Volunteer Bicycle Dragoons":[
+      u("Bicycle Dragoon",10,"N/A",7,4,"AuP rev27 SMG","Green, Ranged (-2), Bicycle, Flying Dismount",26,3,{key:"bd",dmg:1,dis:"Sk 10 · Mt 1d6+2 · MA 5 · T 4 · Green"}),
+      u("Bicycle Dragoon Yawdryl",12,"N/A",7,4,"AuP rev27 SMG","Ranged (-2), Bicycle, Flying Dismount",36,1,{key:"bdy",dmg:1,dis:"Sk 12 · Mt 1d6+2 · MA 5 · T 4 · Leader (2/5), Bicycle Dragoons only",note:"One per 300 pts. Removes the FA limit on Bicycle Dragoons."})],
+    "Heavy Weapon Crews":[
+      v("RR Portable rev68 Recoilless Crew",45,2,"Crew 2 · Sk 10 · T 4 · D 2 · Break 1 · MA 5 · Green · R12 45° Blast (Small, 2d6-1) · Gun Shield (-1), Anti-Tractor, Slow Reload")],
+    "Vehicles":[
+      v("Faelvor Armored Wagon",65,1,"Armored, Wheeled · Crew 2 · Sk 11 · MA 5/3 · Turretless, Agile · 65mm Rifled rev22a R10 45° Blast (Small, 2d6-1), Precision Fire"),
+      v("Dogar Armored Wagon",70,1,"Armored, Wheeled · Crew 2 · Sk 11 · MA 5/4 · Turretless · AuS rev33 MMG R8 90° Automatic (0)"),
+      v("Torwyth Medium Assault Tractor",110,null,"Tracked · Crew 3 · Sk 11 · MA 4/3 · Turretless, Lumbering · SB135 rev21 Smoothbore 45° Blast (Large, 2d6-1)")]
+  },
+  unlocks:{bdy:["bd"]},
+  rules:c=>{
+    const lmg=c.count("gun")+c.entries.filter(e=>e.key==="milw"&&e.loadout===1).length;
+    const allies=c.entries.filter(e=>e.unit.ally);
+    const out=[lmg>2*c.mult?`Only ${2*c.mult} AuS rev44 LMGs allowed (Militia Gunners + LMG Milwer): you have ${lmg}.`:null];
+    if(allies.length){
+      if(!c.has("adv")) out.push("Crusader Specialists need a Crusader “Advisor”.");
+      if(allies.length>2) out.push(`Advisor allows up to 2 Crusader Specialists: you have ${allies.length}.`);
+      const ap=c.pts(e=>e.unit.ally||e.key==="adv"), mp=c.pts(e=>e.key==="mil");
+      if(ap>mp) out.push(`Advisor + Crusader Specialists (${ap} pts) exceed your Militia Rhyflers (${mp} pts).`);
+    }
+    out.push(c.min("x_try",["x_tr"],2,"Trench Raider Yawdryl requires at least two Trench Raiders."));
+    out.push(c.min("x_pfy",["x_pf1","x_pf2"],2,"Pathfinder Yawdryl requires at least two Pathfinders."));
+    out.push(c.min("x_pfc",["x_pf1","x_pf2"],2,"Pathfinder is-Caerten requires at least two Pathfinders."));
+    return out;
+  }},
+];
+
+// give every unit a stable key
+FACTIONS.forEach(f=>Object.entries(f.cats).forEach(([cat,list])=>list.forEach((x,i)=>{
+  x.cat=cat; if(!x.key) x.key=(cat+"_"+x.name).toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+})));
+
+// ---------- State ----------
+const $=s=>document.querySelector(s);
+const STORE="rhyfles-builder-v1";
+let state={faction:"coftyr",cap:300,commander:"",patrol:"",mission:"",pluck:0,rosters:{}};
+try{Object.assign(state,JSON.parse(localStorage.getItem(STORE))||{});}catch(e){}
+const loSel={}; // loadout currently picked in each catalogue dropdown
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}};
+const fac=()=>FACTIONS.find(f=>f.id===state.faction)||FACTIONS[0];
+const roster=()=>(state.rosters[state.faction]||=[]);
+const findUnit=(f,key)=>Object.values(f.cats).flat().find(x=>x.key===key);
+const profile=(unit,lo)=>unit.loadouts?{...unit,...unit.loadouts[lo||0],pts:unit.loadouts[lo||0].pts??unit.pts}:unit;
+const entries=()=>{const f=fac();return roster().map((e,i)=>{const unit=findUnit(f,e.key);return unit?{...e,i,unit,p:profile(unit,e.loadout)}:null;}).filter(Boolean);};
+
+// ---------- Validation ----------
+function check(){
+  const f=fac(), es=entries(), mult=state.cap>=600?2:1;
+  const count=k=>es.filter(e=>e.key===k).length;
+  const has=k=>count(k)>0;
+  const unlocked=new Set(); Object.entries(f.unlocks||{}).forEach(([k,ks])=>{if(has(k))ks.forEach(x=>unlocked.add(x));});
+  const faUse={}, faLim={}, bad=new Set(), warns=[];
+  es.forEach(e=>{const g=e.unit.group||e.key;faUse[g]=(faUse[g]||0)+1;
+    if(e.unit.fa!=null&&!unlocked.has(e.key)) faLim[g]=e.unit.noDouble?e.unit.fa:e.unit.fa*mult;});
+  Object.entries(faLim).forEach(([g,lim])=>{if(faUse[g]>lim){
+    const names=[...new Set(es.filter(e=>(e.unit.group||e.key)===g).map(e=>e.unit.name))].join(" / ");
+    warns.push(`${names}: ${faUse[g]} taken, Force Allowance is ${lim}.`);
+    es.forEach(e=>{if((e.unit.group||e.key)===g)bad.add(e.i);});}});
+  const ctx={entries:es,mult,count,has,
+    pts:fn=>es.filter(fn).reduce((s,e)=>s+e.p.pts,0),
+    need:(k,req,msg)=>has(k)&&!has(req)?msg:null,
+    min:(k,ks,n,msg)=>has(k)&&ks.reduce((s,x)=>s+count(x),0)<n?msg:null,
+    cap:(ks,n,msg)=>ks.reduce((s,x)=>s+count(x),0)>n*mult?msg:null};
+  (f.rules(ctx)||[]).filter(Boolean).forEach(w=>warns.push(w));
+  const total=es.reduce((s,e)=>s+e.p.pts,0);
+  if(total>state.cap) warns.unshift(`Over the points limit by ${total-state.cap}.`);
+  return {es,total,warns,bad,faUse,faLim,unlocked,mult};
+}
+
+// ---------- Rendering ----------
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const abHTML=ab=>!ab?"":ab.split(/,\s*(?![^()]*\))/).filter(Boolean).map(a=>{
+  const info=abilInfo(a.trim());return `<span class="ab" ${info?`tabindex="0" data-tip="${esc(info)}"`:""} data-name="${esc(a.trim())}">${esc(a.trim())}</span>`;}).join(", ");
+const ROSTER_ROWS=12;
+
+// Vehicle / weapon-crew profiles are stored as "·"-separated summaries; split them into card fields.
+const CREWED=/^(Chyweethl|Ailthean|Shaedyn|Daen-fen|Aerfen|Twaenhyr|Torwyth)/; // PDF: "Crewed Activation"
+const vinfo=x=>x._vi||(x._vi=(()=>{
+  const v={crew:"—",sk:"—",t:"—",d:"—",brk:"—",ma:"—",type:"",weapons:[],abil:[],extra:[]};
+  x.sum.split(" · ").map(s=>s.trim()).forEach(s=>{let m;
+    if(/^(Tracked|Wheeled|Armored|Armored, Wheeled)$/.test(s)) v.type=s;
+    else if(m=s.match(/^(Crew|Sk|T|D|Break|MA) (.+)$/)) v[{Crew:"crew",Sk:"sk",T:"t",D:"d",Break:"brk",MA:"ma"}[m[1]]]=m[2];
+    else if(/^Wheels\(|^Hull\(/.test(s)) v.extra.push("Locations: "+s);
+    else if(/^May join/.test(s)) v.extra.push(s);
+    else if(/\bR\d+\b|°|^Unarmed$|^Template|Gunner R/.test(s)) v.weapons.push(s);
+    else v.abil.push(s);});
+  v.crewUnit=v.d!=="—";
+  v.act=v.crewUnit?"":(CREWED.test(x.name)?"Crewed":"Individual");
+  return v;})());
+// cells carry a data-l label so narrow screens can show rows as labelled cards
+const st=(l,v)=>`<td class="c k-st" data-l="${l}">${v}</td>`;
+const wide=h=>`<td class="k-wide">${h}</td>`;
+const vWeapons=v=>v.weapons.map(w=>`<div>${esc(w)}</div>`).join("");
+const vAbil=v=>abHTML(v.abil.join(", "));
+const vNotes=(x,v)=>[v.type,...v.extra,x.note].filter(Boolean).map(n=>`<div class="note">${esc(n)}</div>`).join("");
+
+function renderCatalogue(chk){
+  const f=fac();
+  $("#facTitle").textContent=f.name;
+  $("#facRef").textContent=`Profiles p.${f.page} · FA = Force Allowance`;
+  const openCats=JSON.parse(sessionStorageGet()||"null");
+  $("#catalogue").innerHTML=Object.entries(f.cats).map(([cat,list],ci)=>{
+    const open=openCats?openCats.includes(cat):ci<4;
+    const rows=list.map(x=>{
+      const g=x.group||x.key, used=chk.faUse[g]||0;
+      const lim=x.fa==null||chk.unlocked.has(x.key)?null:(x.noDouble?x.fa:x.fa*chk.mult);
+      const faTxt=lim==null?(x.fa!=null&&chk.unlocked.has(x.key)?"lifted":"—"):`${used}/${lim}`;
+      const faCls=lim!=null&&used>lim?"over":lim!=null&&used===lim?"full":"";
+      const sel=loSel[x.key]||0;
+      const lo=x.loadouts?`<select data-lo="${x.key}" aria-label="${esc(x.name)} loadout">${x.loadouts.map((l,i)=>`<option value="${i}" ${i===sel?"selected":""}>${esc(l.eq)}${l.pts&&l.pts!==x.pts?` (${l.pts})`:""}</option>`).join("")}</select>`:"";
+      const p=profile(x,sel);
+      const name=`<td class="k-name"><div class="nm">${esc(x.name)}</div>${x.dis?`<div class="dis">Dismounted: ${esc(x.dis)}</div>`:""}${x.note?`<div class="note">${esc(x.note)}</div>`:""}</td>`;
+      const tail=`<td class="c k-pts"><b>${p.pts}</b></td><td class="c fa k-fa ${faCls} ${faTxt==="—"?"nofa":""}" data-l="FA">${faTxt}</td><td class="c k-add"><button class="add" data-add="${x.key}" aria-label="Add ${esc(x.name)}">+</button></td>`;
+      if(x.kind==="v"){const v=vinfo(x), nm=`<td class="k-name"><div class="nm">${esc(x.name)}</div>${vNotes(x,v)}</td>`;
+        return v.crewUnit
+          ?`<tr>${nm}${st("Crew",v.crew)}${st("Sk",v.sk)}${st("T",v.t)}${st("D",v.d)}${st("Break",v.brk)}${st("MA",v.ma)}${wide(vWeapons(v))}${wide(vAbil(v))}${tail}</tr>`
+          :`<tr>${nm}${st("Act.",v.act)}${st("Crew",v.crew)}${st("Sk",v.sk)}${st("MA",v.ma)}${st("T",v.t)}${wide(vWeapons(v))}${wide(vAbil(v))}${tail}</tr>`;}
+      return `<tr>${name}${st("Sk",p.sk)}${st("T",p.t)}${st("Mt",p.mt)}${st("MA",p.ma)}${wide(x.loadouts?lo:esc(p.eq))}${wide(abHTML(p.ab))}${tail}</tr>`;
+    }).join("");
+    const kind=list.every(x=>x.kind==="v")?(list.every(x=>vinfo(x).crewUnit)?"crew":"veh"):"r";
+    const addTh=`<th><span style="position:absolute;left:-9999px">Add</span></th>`;
+    const head={
+      r:`<th class="l">Rhyfler</th><th>Sk</th><th>T</th><th>Mt</th><th>MA</th><th class="l">Equipment</th><th class="l">Special Abilities</th>`,
+      crew:`<th class="l">Weapon Crew</th><th>Crew</th><th>Sk</th><th>T</th><th>D</th><th>Break</th><th>MA</th><th class="l">Heavy Weapon</th><th class="l">Abilities</th>`,
+      veh:`<th class="l">Vehicle</th><th>Activation</th><th>Crew</th><th>Sk</th><th>MA</th><th>T</th><th class="l">Weapons</th><th class="l">Abilities</th>`}[kind];
+    return `<details class="cat" ${open?"open":""} data-cat="${esc(cat)}"><summary><h3>${esc(cat)}</h3></summary>
+      <div class="tablewrap"><table class="t"><thead><tr>${head}<th>Pts</th><th>FA</th>${addTh}</tr></thead>
+      <tbody>${rows}</tbody></table></div></details>`;}).join("");
+}
+function sessionStorageGet(){try{return sessionStorage.getItem("rb-open-"+state.faction);}catch(e){return null;}}
+
+function renderRoster(chk){
+  const over=chk.total>state.cap;
+  $("#total").textContent=chk.total; $("#total").classList.toggle("over",over);
+  $("#cap").value=String(state.cap);
+  $("#ptsRef").textContent=`${chk.total} / ${state.cap} pts`;
+  $("#status").innerHTML=`<span>${chk.es.length} ${chk.es.length===1?"unit":"units"}</span><span class="${over?"over":""}">${over?`${chk.total-state.cap} pts over`:`${state.cap-chk.total} pts left`}</span>${chk.mult>1?"<span>Force Allowance doubled (600+)</span>":""}`;
+  const w=$("#warns");
+  w.className="warns"+(chk.warns.length?"":" ok");
+  w.style.display=chk.es.length?"":"none";
+  w.innerHTML=chk.warns.length?chk.warns.map(x=>`<li>${esc(x)}</li>`).join(""):`<li>✓ Patrol is legal</li>`;
+  const rows=chk.es.map((e,n)=>{const p=e.p;
+    const name=`<td class="k-name"><div class="nm">${esc(e.unit.name)}</div>${e.unit.dis?`<div class="dis">Dismounted: ${esc(e.unit.dis)}</div>`:""}</td>`;
+    const tools=`<td class="rowtools k-add"><button class="rbtn" data-dup="${e.i}" title="Add another" aria-label="Add another ${esc(e.unit.name)}">+</button> <button class="rbtn" data-del="${e.i}" title="Remove" aria-label="Remove ${esc(e.unit.name)}">×</button></td>`;
+    return `<tr class="${chk.bad.has(e.i)?"bad":""}"><td class="num k-num">${n+1}</td>${name}${
+      e.unit.kind==="v"?(v=>`${st("Sk",v.sk)}${st("T",v.t)}${st("Mt","—")}${st("MA",v.ma)}<td class="c k-pts"><b>${p.pts}</b></td><td class="k-wide">${vWeapons(v)}</td><td class="k-wide">${esc([`Crew ${v.crew}`,v.act&&`${v.act} Activation`,v.crewUnit&&`D ${v.d}`,v.crewUnit&&v.brk!=="—"&&`Break ${v.brk}`,v.type].filter(Boolean).join(" · "))}${v.abil.length?"<br>"+vAbil(v):""}</td>`)(vinfo(e.unit))
+      :`${st("Sk",p.sk)}${st("T",p.t)}${st("Mt",p.mt)}${st("MA",p.ma)}<td class="c k-pts"><b>${p.pts}</b></td>${wide(esc(p.eq))}${wide(abHTML(p.ab))}`}${tools}</tr>`;});
+  for(let n=chk.es.length;n<ROSTER_ROWS;n++) rows.push(`<tr class="blank"><td class="num">${n+1}</td>${"<td></td>".repeat(8)}<td class="rowtools"></td></tr>`);
+  $("#rosterWrap").innerHTML=`<div class="tablewrap"><table class="t roster"><thead><tr><th>#</th><th>Rhyfler</th><th>Sk</th><th>T</th><th>Mt</th><th>MA</th><th>Pts</th><th>Equipment</th><th>Special Abilities</th><th class="rowtools"></th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  // weapon reference for weapons in use
+  const f=fac(), hit=new Set();
+  chk.es.forEach(e=>splitEq(e.p.eq).forEach(it=>{const w=matchWeapon(f,it);if(w)hit.add(w);}));
+  const used=f.weapons.filter(w=>hit.has(w));
+  $("#weapons").innerHTML=used.length?`<div class="sec-h"><h2>Weapons</h2><span class="ref">weapon attributes p.5</span></div>
+    <div class="tablewrap"><table class="t wpn"><thead><tr><th class="l">Weapon</th><th>R</th><th>Sn</th><th class="l">Traits</th></tr></thead><tbody>${
+    used.map(w=>`<tr><td class="nm">${esc(w.n)}</td><td class="c">${esc(w.r)}</td><td class="c">${esc(w.sn)}</td><td>${abHTML(w.tr)}</td></tr>`).join("")}</tbody></table></div>`:"";
+}
+
+// Equipment text is free-form ("Sketych Rifle", "Bogen w/Bayonet", "2 GREE Pistols"), so match each item
+// to the faction's weapon table by full name first, then by its distinctive words.
+const GENERIC=new Set(["rhyfle","rifle","rhyfles","heavy","hvy","long","battle","infantry","hunting","bolt","action","bolt-action","gun","grenades","mod","mk3","mk4","rev53","rev27","rev44"]);
+const wkey=s=>s.toLowerCase().replace(/[“”"]/g,"").replace(/\s*\(.*?\)/g,"").replace(/\bpistols\b/,"pistol").trim();
+const flat=s=>s.replace(/[-–]/g," ");
+const splitEq=eq=>String(eq||"").split(/,|&|\band\b/).map(s=>s.trim()).filter(Boolean);
+function matchWeapon(f,item){
+  const it=wkey(item);
+  const full=f.weapons.filter(w=>flat(it).includes(flat(wkey(w.n)))).sort((a,b)=>wkey(b.n).length-wkey(a.n).length)[0];
+  if(full) return full;
+  const words=it.split(/[\s\/]+/).filter(t=>t.length>2&&!GENERIC.has(t));
+  return f.weapons.find(w=>wkey(w.n).split(/[\s\/]+/).some(t=>t.length>2&&!GENERIC.has(t)&&words.includes(t)))||null;
+}
+
+function renderPluck(){
+  $("#pluck").innerHTML=Array.from({length:10},(_,i)=>`<button class="pip ${i<state.pluck?"spent":""}" data-pip="${i}" aria-label="Pluck ${i+1}${i<state.pluck?" (spent)":""}"></button>`).join("");
+}
+
+function render(){
+  const chk=check();
+  renderCatalogue(chk); renderRoster(chk); renderPluck();
+  save();
+}
+
+// ---------- Events ----------
+const sel=$("#faction");
+sel.innerHTML=FACTIONS.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("");
+sel.value=state.faction;
+$("#commander").value=state.commander; $("#patrol").value=state.patrol; $("#mission").value=state.mission;
+sel.onchange=()=>{state.faction=sel.value;render();};
+$("#cap").onchange=e=>{state.cap=+e.target.value;render();};
+["commander","patrol","mission"].forEach(id=>$("#"+id).oninput=e=>{state[id]=e.target.value;save();});
+$("#clear").onclick=()=>{if(roster().length&&confirm(`Clear the ${fac().name} patrol?`)){state.rosters[state.faction]=[];state.pluck=0;render();}};
+$("#print").onclick=()=>{render();print();};
+const themeSw=$("#theme");
+const syncTheme=()=>themeSw.setAttribute("aria-checked",document.documentElement.dataset.theme==="light");
+themeSw.onclick=()=>{
+  const t=document.documentElement.dataset.theme==="light"?"dark":"light";
+  document.documentElement.dataset.theme=t;
+  try{localStorage.setItem("rb-theme",t);}catch(e){}
+  syncTheme();
+};
+syncTheme();
+$("#copy").onclick=async()=>{
+  const chk=check();
+  const lines=[`${state.patrol||"Patrol"} (${fac().name}): ${chk.total}/${state.cap} pts`,...chk.es.map(e=>{
+    const p=e.p;return e.unit.kind==="v"?`- ${e.unit.name} [${p.pts}]: ${e.unit.sum}`:`- ${e.unit.name} [${p.pts}]: Sk ${p.sk} T ${p.t} Mt ${p.mt} MA ${p.ma}; ${p.eq}${p.ab?"; "+p.ab:""}`;}),
+    ...chk.warns.map(w=>"! "+w)];
+  try{await navigator.clipboard.writeText(lines.join("\n"));$("#copy").textContent="Copied ✓";}catch(e){$("#copy").textContent="Copy failed";}
+  setTimeout(()=>$("#copy").textContent="Copy as text",1500);
+};
+document.addEventListener("change",e=>{
+  if(e.target.matches("select[data-lo]")){loSel[e.target.dataset.lo]=+e.target.value;render();}
+});
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-add]");
+  if(a){const k=a.dataset.add;const s=document.querySelector(`select[data-lo="${k}"]`);
+    roster().push({key:k,loadout:s?+s.value:0});render();return;}
+  const d=e.target.closest("[data-del]"); if(d){roster().splice(+d.dataset.del,1);render();return;}
+  const u=e.target.closest("[data-dup]"); if(u){const r=roster();r.splice(+u.dataset.dup+1,0,{...r[+u.dataset.dup]});render();return;}
+  // clicking a Pluck circle ticks off up to it; clicking the last spent one un-ticks it
+  const p=e.target.closest("[data-pip]"); if(p){const i=+p.dataset.pip;state.pluck=state.pluck===i+1?i:i+1;renderPluck();save();}
+});
+document.addEventListener("toggle",e=>{
+  if(!e.target.matches||!e.target.matches("details.cat"))return;
+  const open=[...document.querySelectorAll("details.cat[open]")].map(d=>d.dataset.cat);
+  try{sessionStorage.setItem("rb-open-"+state.faction,JSON.stringify(open));}catch(err){}
+},true);
+// ability tooltips
+const tip=$("#tip");
+function showTip(el){const t=el.dataset.tip;if(!t){tip.style.display="none";return;}
+  tip.innerHTML=`<b>${esc(el.dataset.name)}</b><br>${esc(t)}`;tip.style.display="block";
+  const r=el.getBoundingClientRect();const w=Math.min(320,innerWidth-24);
+  tip.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+"px";
+  tip.style.top=(r.bottom+6+tip.offsetHeight>innerHeight?r.top-tip.offsetHeight-6:r.bottom+6)+"px";}
+document.addEventListener("mouseover",e=>{const el=e.target.closest(".ab");el?showTip(el):tip.style.display="none";});
+document.addEventListener("focusin",e=>{const el=e.target.closest(".ab");if(el)showTip(el);});
+document.addEventListener("focusout",()=>tip.style.display="none");
+
+render();
+</script>
+</body>
+</html>
