@@ -65,6 +65,8 @@ try{document.documentElement.dataset.theme=sessionStorage.getItem("qp-theme")===
 .themesw .track{width:30px;height:16px;border:1.5px solid var(--navy);border-radius:8px;position:relative;transition:background .15s}
 .themesw .track::after{content:"";position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:var(--navy);transition:transform .15s}
 .themesw[aria-checked="true"] .track{background:var(--btn-fill);border-color:var(--btn-fill)}
+#themeLbl{display:inline-block;min-width:6.6em;text-align:left}
+#themeLbl .ic{display:inline-block;width:1em;text-align:center}
 .themesw[aria-checked="true"] .track::after{transform:translateX(14px);background:var(--btn-ink)}
 *{box-sizing:border-box}
 html{background:var(--paper)}
@@ -168,6 +170,14 @@ table.roster tr.blank td{height:34px}
 .bands b{font-weight:700}
 .bands span{white-space:nowrap}
 .weapons .note{margin:6px 0 0}
+/* Descriptions of the patrol's abilities and traits: print only (with the checkbox ticked) */
+.abprint{display:none;margin-top:20px}
+.abprint dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.abprint dl>div{padding:3px 0;border-bottom:1px solid var(--row);break-inside:avoid}
+.abprint dt{font-weight:700;color:var(--navy);display:inline}
+.abprint dt::after{content:" – ";font-weight:400;color:var(--note)}
+.abprint dd{margin:0;display:inline}
+.abprint h3{font-variant:small-caps;letter-spacing:.06em;color:var(--navy);font-size:14px;font-weight:400;margin:8px 0 2px}
 /* Abilities: plain text with a dotted rule when there's a tooltip */
 .ab[data-tip]{border-bottom:1px dotted var(--navy);cursor:help}
 .ab:focus{outline:1px solid var(--navy);outline-offset:1px}
@@ -179,10 +189,43 @@ footer{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:36px 0 0
 footer .sc{font-variant:small-caps;letter-spacing:.06em;font-size:15px;padding-left:12px;border-left:1.5px solid var(--ink);margin-top:-14px;padding-top:14px}
 footer .look{margin-left:auto;font-size:14px}
 
+/* Units already in the patrol are marked in the list */
+.cat tr.in td{background:var(--hover)}
+.cat tr.in td:first-child{box-shadow:inset 3px 0 0 var(--olive)}
+.inpat{display:inline-block;margin-left:6px;font-size:13px;font-weight:700;color:var(--olive);white-space:nowrap}
+.add.just{animation:just .6s}
+@keyframes just{0%{transform:scale(1.25);filter:brightness(1.4)}100%{transform:none}}
+/* Phones: a bar along the bottom with the patrol's size and points */
+#mbar{display:none}
+@media screen and (max-width:700px){
+  body:not(.game) #mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;gap:10px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:1.5px solid var(--navy);box-shadow:0 -4px 14px rgba(0,0,0,.2);font-size:15px}
+  body:not(.game) .page{padding-bottom:64px}
+  #mbar .btn{margin-left:auto;padding:4px 12px}
+  #mbar .over{color:var(--warn);font-weight:700}
+  #mbar.pulse{animation:pulse .6s}
+  @keyframes pulse{0%{background:var(--hover)}100%{background:var(--paper)}}
+}
 @media (max-width:600px){
-  .titlebar h1{font-size:30px}
-  .titlebar .refs{margin-left:0}
-  .actions{margin-left:0}
+  /* compact header: short title, fields two to a row, faction first and full width */
+  .page{padding-top:14px}
+  .titlebar{gap:2px 10px;padding-bottom:4px}
+  .titlebar h1{font-size:26px}
+  .titlebar .sub{font-size:15px}
+  .titlebar .refs{display:none}
+  .fill{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px}
+  .fill label,.fill .ptsfill{font-size:14px;gap:6px}
+  .fill .f-fac{grid-column:1/-1;order:-1}
+  .fill .f-fac select{font-size:16px;font-weight:700;border:1.5px solid var(--navy);padding:6px 24px 6px 8px;background-position:right 14px center,right 9px center}
+  .fill input,.fill select,#total{font-size:16px} /* 16px keeps iOS from zooming in on tap */
+  #total{min-width:40px}
+  #cap{width:54px}
+  .pluckrow{margin-top:10px;gap:6px 10px}
+  .pluckrow .hint{display:none}
+  #pluck{gap:6px}
+  .actions{margin-left:0;gap:6px}
+  .btn{font-size:14px;padding:3px 9px}
+  .themesw .tx{display:none}
+  #themeLbl{min-width:0}
   footer .look{margin-left:0}
 }
 /* Phones: each table row becomes a card – name, Pts and + on top, labelled stats, then equipment and abilities */
@@ -193,6 +236,8 @@ footer .look{margin-left:auto;font-size:14px}
   table.t:not(.keep) tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:8px 2px;border-bottom:1px solid var(--row)}
   table.t:not(.keep) td{display:block;border:0!important;padding:0;height:auto!important;background:none}
   table.t:not(.keep) tr.bad{background:var(--bad-bg)}
+  .cat table.t tr.in{background:var(--hover);box-shadow:inset 3px 0 0 var(--olive);padding-left:8px}
+  .cat tr.in td:first-child{box-shadow:none}
   table.t:not(.keep) tr.blank{display:none}
   .k-num{order:0;min-width:18px}
   .k-name{order:1;flex:1 1 0;min-width:0}
@@ -286,6 +331,8 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
   .qr table.t td{padding:1px 6px;height:auto}
   .qr .ref{font-size:11.5px}
   body.print-aid footer{display:none}
+  body.print-abil .abprint{display:block}
+  .abprint dt::after{color:#444}
   body.game main{display:block!important}
   .work{display:block!important}
   main{display:block;margin-top:14px}
@@ -312,22 +359,23 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
   <div class="fill">
     <label>Commander <input id="commander" aria-label="Commander"></label>
     <label>Patrol <input id="patrol" aria-label="Patrol name"></label>
-    <label>Faction <select id="faction"></select></label>
+    <label class="f-fac">Faction <select id="faction"></select></label>
     <span class="ptsfill">Points <span id="total">0</span> /
       <select id="cap" aria-label="Points limit"><option>300</option><option>400</option><option>500</option><option>600</option></select></span>
-    <label>Mission <input id="mission" aria-label="Mission"></label>
+    <label class="f-mis">Mission <input id="mission" aria-label="Mission"></label>
   </div>
   <div class="pluckrow">
     <b>Pluck</b><span class="hint">start with 5, tick off as spent</span>
     <span id="pluck"></span>
     <span class="actions">
-      <button class="themesw" id="theme" role="switch" aria-checked="false" aria-label="Light mode"><span class="track"></span><span id="themeLbl">☾ Dark mode</span></button>
+      <button class="themesw" id="theme" role="switch" aria-checked="false" aria-label="Light mode"><span class="track"></span><span id="themeLbl"><span class="ic">☾&#xFE0E;</span> <span class="tx">Dark mode</span></span></button>
       <button class="btn" id="rulesBtn" aria-expanded="false" aria-controls="rules">Rules</button>
       <button class="btn" id="copy">Copy as text</button>
       <button class="btn" id="clear">Clear</button>
       <button class="btn" id="mode" aria-pressed="false">Game mode</button>
       <button class="btn primary" id="print">Print roster</button>
       <label class="chk"><input type="checkbox" id="printAid"> with Player's Aid</label>
+      <label class="chk"><input type="checkbox" id="printAbil"> with abilities &amp; traits</label>
     </span>
   </div>
 </header>
@@ -344,6 +392,7 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
     <ul class="warns" id="warns"></ul>
     <div id="rosterWrap"></div>
     <div class="weapons" id="weapons"></div>
+    <div class="abprint" id="abPrint"></div>
     <div class="abbr">
       <div class="sec-h"><h2>Abbreviations</h2><span class="ref">Core Rules pp.4–5</span></div>
       <dl>
@@ -512,6 +561,7 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
 </footer>
 </div>
 <div id="tip"></div>
+<div id="mbar"><span id="mbarTxt"></span><button class="btn" id="mbarGo">Patrol ↓</button></div>
 
 <script>
 // ---------- Ability glossary (short summaries of Core Rules pp.26–35 and Profiles 10/26) ----------
@@ -593,6 +643,7 @@ const ABIL = {
   "AP Shell":"Default Splagen B.e shell. A Loader with Switch Ammo can Prepare Weapon to swap to the AT Shell.",
   "AT Shell":"Secondary Splagen B.e shell: a Loader with Switch Ammo must Prepare Weapon each time it is used.",
 };
+const TRAIT_NAMES=new Set(["Automatic","Blast","Bolt Action","Braced","Heavy","Large Caliber","Loader","Scattergun","Select Fire","Shotgun","Slow Reload","Tractor Slugs","Indirect Fire","Smoke Pot","Thrown Weapon","AP Shell","AT Shell","Grafaenk Lance"]);
 function abilInfo(a){
   a=a.replace(/[“”"]/g,"").trim();
   const base=a.replace(/\s*[\(\[].*$/,"").trim();
@@ -1150,6 +1201,9 @@ function renderCatalogue(chk){
     exEl.innerHTML=`<span>Starter patrol: <b>${esc(ex.name)}</b> · ${pts} pts · <a href="${EXAMPLES_URL}" target="_blank" rel="noopener">rhyfler.com</a></span><button class="btn" data-example="${f.id}">Load example</button>`;
   }
   const openCats=JSON.parse(sessionStorageGet()||"null");
+  const inPat={}; chk.es.forEach(e=>inPat[e.key]=(inPat[e.key]||0)+1);
+  const inCls=k=>inPat[k]?' class="in"':"";
+  const badge=k=>inPat[k]?`<span class="inpat">✓ ${inPat[k]} in patrol</span>`:"";
   $("#catalogue").innerHTML=Object.entries(f.cats).map(([cat,list],ci)=>{
     const open=openCats?openCats.includes(cat):ci<4;
     const rows=list.map(x=>{
@@ -1160,13 +1214,13 @@ function renderCatalogue(chk){
       const sel=loSel[x.key]||0;
       const lo=x.loadouts?`<select data-lo="${x.key}" aria-label="${esc(x.name)} loadout">${x.loadouts.map((l,i)=>`<option value="${i}" ${i===sel?"selected":""}>${esc(l.eq)}${l.pts&&l.pts!==x.pts?` (${l.pts})`:""}</option>`).join("")}</select>`:"";
       const p=profile(x,sel);
-      const name=`<td class="k-name"><div class="nm">${esc(x.name)}</div>${x.dis?`<div class="dis">Dismounted: ${esc(x.dis)}</div>`:""}${x.note?`<div class="note">${esc(x.note)}</div>`:""}</td>`;
+      const name=`<td class="k-name"><div class="nm">${esc(x.name)}${badge(x.key)}</div>${x.dis?`<div class="dis">Dismounted: ${esc(x.dis)}</div>`:""}${x.note?`<div class="note">${esc(x.note)}</div>`:""}</td>`;
       const tail=`<td class="c k-pts"><b>${p.pts}</b></td><td class="c fa k-fa ${faCls} ${faTxt==="—"?"nofa":""}" data-l="FA">${faTxt}</td><td class="c k-add"><button class="add" data-add="${x.key}" aria-label="Add ${esc(x.name)}">+</button></td>`;
-      if(x.kind==="v"){const v=vinfo(x), nm=`<td class="k-name"><div class="nm">${esc(x.name)}</div>${vNotes(x,v)}</td>`;
+      if(x.kind==="v"){const v=vinfo(x), nm=`<td class="k-name"><div class="nm">${esc(x.name)}${badge(x.key)}</div>${vNotes(x,v)}</td>`;
         return v.crewUnit
-          ?`<tr>${nm}${st("Crew",v.crew)}${st("Sk",v.sk)}${st("T",v.t)}${st("D",v.d)}${st("Break",v.brk)}${st("MA",v.ma)}${wide(vWeapons(v))}${wide(vAbil(v))}${tail}</tr>`
-          :`<tr>${nm}${st("Act.",v.act)}${st("Crew",v.crew)}${st("Sk",v.sk)}${st("MA",v.ma)}${st("T",v.t)}${wide(vWeapons(v))}${wide(vAbil(v))}${tail}</tr>`;}
-      return `<tr>${name}${st("Sk",p.sk)}${st("T",p.t)}${st("Mt",p.mt)}${st("MA",p.ma)}${wide(x.loadouts?lo:esc(p.eq))}${wide(abHTML(p.ab))}${tail}</tr>`;
+          ?`<tr${inCls(x.key)}>${nm}${st("Crew",v.crew)}${st("Sk",v.sk)}${st("T",v.t)}${st("D",v.d)}${st("Break",v.brk)}${st("MA",v.ma)}${wide(vWeapons(v))}${wide(vAbil(v))}${tail}</tr>`
+          :`<tr${inCls(x.key)}>${nm}${st("Act.",v.act)}${st("Crew",v.crew)}${st("Sk",v.sk)}${st("MA",v.ma)}${st("T",v.t)}${wide(vWeapons(v))}${wide(vAbil(v))}${tail}</tr>`;}
+      return `<tr${inCls(x.key)}>${name}${st("Sk",p.sk)}${st("T",p.t)}${st("Mt",p.mt)}${st("MA",p.ma)}${wide(x.loadouts?lo:esc(p.eq))}${wide(abHTML(p.ab))}${tail}</tr>`;
     }).join("");
     const kind=list.every(x=>x.kind==="v")?(list.every(x=>vinfo(x).crewUnit)?"crew":"veh"):"r";
     const addTh=`<th><span style="position:absolute;left:-9999px">Add</span></th>`;
@@ -1222,6 +1276,15 @@ function renderRoster(chk){
     <div class="tablewrap"><table class="t wpn keep"><thead><tr><th class="l">Weapon</th><th>R</th><th>Sn</th><th class="l">Range bands (to hit)</th><th class="l">Traits</th></tr></thead><tbody>${
     used.map(w=>`<tr><td class="nm">${esc(w.n)}</td><td class="c">${esc(w.r)}</td><td class="c">${esc(w.sn)}</td><td class="bands">${rangeBands(w)}</td><td>${abHTML(w.tr)}</td></tr>`).join("")}</tbody></table></div>
     <p class="note">No maximum range: −1 per Range Band past the first (Core Rules p.15). Overwatch and Snapshot only within 3 bands. Crack Shot and Aimed Shot ignore range penalties.</p>`:"";
+  // abilities and weapon traits in the patrol, written out for the printed sheet
+  const names=[...chk.es.map(e=>e.unit.kind==="v"?vinfo(e.unit).abil.join(", "):e.p.ab),...used.map(w=>w.tr)]
+    .flatMap(s=>String(s||"").split(/,\s*(?![^()]*\))/)).map(a=>a.replace(/[“”"]/g,"").trim()).filter(Boolean);
+  const seen=new Set(), ab=[], tr=[];
+  names.forEach(a=>{const info=abilInfo(a);if(!info||seen.has(info))return;seen.add(info);
+    const k=a.replace(/\s*[\(\[].*$/,"").trim();(TRAIT_NAMES.has(k)?tr:ab).push([ABIL[k]?k:a,info]);});
+  const dl=list=>`<dl>${list.sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  $("#abPrint").innerHTML=ab.length||tr.length?`<div class="sec-h"><h2>Abilities &amp; Traits</h2><span class="ref">Special Abilities pp.26–31 · Equipment Traits pp.32–35</span></div>
+    ${ab.length?`<h3>Special Abilities</h3>${dl(ab)}`:""}${tr.length?`<h3>Equipment Traits</h3>${dl(tr)}`:""}`:"";
 }
 
 // Equipment text is free-form ("Sketych Rifle", "Bogen w/Bayonet", "2 GREE Pistols"), so match each item
@@ -1245,6 +1308,7 @@ function renderPluck(){
 function render(){
   const chk=check();
   renderCatalogue(chk); renderRoster(chk); renderPluck();
+  $("#mbarTxt").innerHTML=chk.es.length?`<b>${chk.es.length}</b> ${chk.es.length===1?"unit":"units"} · <span class="${chk.total>state.cap?"over":""}"><b>${chk.total}</b> / ${state.cap} pts</span>${chk.warns.length?` · <span class="over">${chk.warns.length} ${chk.warns.length===1?"issue":"issues"}</span>`:""}`:"No units yet: tap <b>+</b> to add";
   save();
 }
 
@@ -1257,11 +1321,16 @@ sel.onchange=()=>{state.faction=sel.value;render();};
 $("#cap").onchange=e=>{state.cap=+e.target.value;render();};
 ["commander","patrol","mission"].forEach(id=>$("#"+id).oninput=e=>{state[id]=e.target.value;save();});
 $("#clear").onclick=()=>{if(roster().length&&confirm(`Clear the ${fac().name} patrol?`)){state.rosters[state.faction]=[];state.pluck=0;render();}};
+$("#mbarGo").onclick=()=>$("#ptsRef").closest("section").scrollIntoView({behavior:"smooth"});
 $("#print").onclick=()=>{render();print();};
 const printAid=$("#printAid");
 const syncPrintAid=()=>document.body.classList.toggle("print-aid",printAid.checked);
 printAid.checked=!!state.printAid; syncPrintAid();
 printAid.onchange=()=>{state.printAid=printAid.checked;syncPrintAid();save();};
+const printAbil=$("#printAbil");
+const syncPrintAbil=()=>document.body.classList.toggle("print-abil",printAbil.checked);
+printAbil.checked=!!state.printAbil; syncPrintAbil();
+printAbil.onchange=()=>{state.printAbil=printAbil.checked;syncPrintAbil();save();};
 const modeBtn=$("#mode");
 function applyMode(){
   document.body.classList.toggle("game",!!state.game);
@@ -1275,7 +1344,8 @@ applyMode();
 const themeSw=$("#theme");
 // the label names the mode you're in now; the switch is "on" in light mode
 const syncTheme=()=>{const light=document.documentElement.dataset.theme==="light";
-  themeSw.setAttribute("aria-checked",light);$("#themeLbl").textContent=light?"☀ Light mode":"☾ Dark mode";};
+  themeSw.setAttribute("aria-checked",light);
+  $("#themeLbl .ic").textContent=light?"☀\uFE0E":"☾\uFE0E";$("#themeLbl .tx").textContent=light?"Light mode":"Dark mode";};
 themeSw.onclick=()=>{
   const t=document.documentElement.dataset.theme==="light"?"dark":"light";
   document.documentElement.dataset.theme=t;
@@ -1302,7 +1372,9 @@ document.addEventListener("click",e=>{
     state.patrol=ex.name; $("#patrol").value=ex.name; render(); return;}
   const a=e.target.closest("[data-add]");
   if(a){const k=a.dataset.add;const s=document.querySelector(`select[data-lo="${k}"]`);
-    roster().push({key:k,loadout:s?+s.value:0});render();return;}
+    roster().push({key:k,loadout:s?+s.value:0});render();
+    document.querySelector(`[data-add="${k}"]`)?.classList.add("just");
+    const bar=$("#mbar");bar.classList.remove("pulse");void bar.offsetWidth;bar.classList.add("pulse");return;}
   const d=e.target.closest("[data-del]"); if(d){roster().splice(+d.dataset.del,1);render();return;}
   const u=e.target.closest("[data-dup]"); if(u){const r=roster();r.splice(+u.dataset.dup+1,0,{...r[+u.dataset.dup]});render();return;}
   // clicking a Pluck circle ticks off up to it; clicking the last spent one un-ticks it
@@ -1314,7 +1386,6 @@ document.addEventListener("toggle",e=>{
   try{sessionStorage.setItem("rb-open-"+state.faction,JSON.stringify(open));}catch(err){}
 },true);
 // ---------- Rules panel ----------
-const TRAIT_NAMES=new Set(["Automatic","Blast","Bolt Action","Braced","Heavy","Large Caliber","Loader","Scattergun","Select Fire","Shotgun","Slow Reload","Tractor Slugs","Indirect Fire","Smoke Pot","Thrown Weapon","AP Shell","AT Shell","Grafaenk Lance"]);
 function buildRules(){
   const body=$("#rulesBody"); body.innerHTML="";
   const group=t=>{const h=document.createElement("h3");h.className="rgrp";h.textContent=t;body.append(h);};
