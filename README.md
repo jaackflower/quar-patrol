@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icon-192.png" width="96" height="96" alt="Quar Patrol icon">
+<img src="logo.png" width="96" height="96" alt="Quar Patrol logo">
 
 # Quar Patrol
 
