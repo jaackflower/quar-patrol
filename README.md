@@ -1,12 +1,23 @@
-<img src="icon-192.png" width="72" align="right" alt="">
+<div align="center">
+
+<img src="icon-192.png" width="96" height="96" alt="Quar Patrol icon">
 
 # Quar Patrol
 
-A patrol builder for Quar, using the Clash of Rhyfles rules. Pick a faction, add your rhyflers, and it keeps track of points and Force Allowance for you, then prints a roster that looks like the one in the Player's Aid.
+A patrol builder for Quar, using the Clash of Rhyfles rules.
 
-**[quarpatrol.com](https://quarpatrol.com)**
+[![Open the builder](https://img.shields.io/badge/open-quarpatrol.com-a6e3a1?style=for-the-badge&labelColor=1e1e2e)](https://quarpatrol.com)
 
-![The builder](screenshots/builder.png)
+![Factions](https://img.shields.io/badge/factions-12-b4befe?labelColor=1e1e2e)
+![Profiles](https://img.shields.io/badge/profiles-10%2F26-b4befe?labelColor=1e1e2e)
+![No install](https://img.shields.io/badge/install-none-b4befe?labelColor=1e1e2e)
+![Works on phones](https://img.shields.io/badge/mobile-friendly-b4befe?labelColor=1e1e2e)
+
+<img src="screenshots/builder.png" alt="The builder" width="900">
+
+</div>
+
+Pick a faction, add your rhyflers, and it keeps track of points and Force Allowance for you, then prints a roster that looks like the one in the Player's Aid.
 
 ## What it does
 
