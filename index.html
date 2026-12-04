@@ -241,9 +241,12 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
 .rules .qr-foot{margin-top:8px}
 .chk{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--navy);cursor:pointer}
 .chk input{accent-color:var(--navy)}
+/* Wide screens: the panel docks beside the page (both modes) so it never covers the header buttons or the roster */
 @media (min-width:1150px){
-  body.game.rules-open .work{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;align-items:start}
-  body.game.rules-open .rules{position:sticky;top:12px;margin-top:22px;max-height:calc(100vh - 24px);width:auto;box-shadow:none;border:1px solid var(--row);padding:0 14px 20px}
+  body.rules-open .work{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;align-items:start}
+  body.rules-open .rules{position:sticky;top:12px;margin-top:22px;max-height:calc(100vh - 24px);width:auto;box-shadow:none;border:1px solid var(--row);padding:0 14px 20px}
+  body.rules-open:not(.game) main{grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr))}
+  body.rules-open .page{max-width:1980px}
 }
 /* The Player's Aid pages themselves only appear in print (with the checkbox ticked) */
 .qr{display:none}
@@ -312,10 +315,10 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
     <span id="pluck"></span>
     <span class="actions">
       <button class="themesw" id="theme" role="switch" aria-checked="false" aria-label="Light mode"><span class="track"></span><span id="themeLbl">☾ Dark mode</span></button>
-      <button class="btn" id="mode" aria-pressed="false">Game mode</button>
       <button class="btn" id="rulesBtn" aria-expanded="false" aria-controls="rules">Rules</button>
       <button class="btn" id="copy">Copy as text</button>
       <button class="btn" id="clear">Clear</button>
+      <button class="btn" id="mode" aria-pressed="false">Game mode</button>
       <button class="btn primary" id="print">Print roster</button>
       <label class="chk"><input type="checkbox" id="printAid"> with Player's Aid</label>
     </span>
