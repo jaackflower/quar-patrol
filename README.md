@@ -1,6 +1,6 @@
-# Clash of Rhyfles Patrol Builder
+# Quar Patrol
 
-An unofficial, fan-made patrol builder for *Clash of Rhyfles*. Pick a faction, add rhyflers, and it tracks points, Force Allowance and the faction footnote rules, then prints a roster in the style of the Player's Aid.
+An unofficial, fan-made patrol builder for **Quar**, using the *Clash of Rhyfles* (CoR) rules. Pick a faction, add rhyflers, and it tracks points, Force Allowance and the faction footnote rules, then prints a roster in the style of the Player's Aid. Game mode shows just the sheet for use at the table. A searchable **Rules** panel (the Player's Aid quick reference plus every ability and trait) docks beside it. Tap any ability to look it up. Print can include the Player's Aid pages.
 
 **Use it:** open `index.html`, or visit the GitHub Pages site for this repo.
 

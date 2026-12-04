@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rhyfles Patrol Builder</title>
+<title>Quar Patrol</title>
 <script>
 // Dark by default; set before first paint so there's no white flash
 try{document.documentElement.dataset.theme=localStorage.getItem("rb-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}
@@ -131,6 +131,16 @@ table.roster tr.blank td{height:34px}
 .warns.ok li{color:var(--olive);font-weight:600}
 .weapons{margin-top:20px}
 
+/* Abbreviations cheat sheet, like the Player's Aid box */
+.abbr{margin-top:20px}
+.abbr dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 24px}
+.abbr dl>div{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--row)}
+.abbr dt{font-weight:700;min-width:48px;color:var(--navy)}
+.abbr dd{margin:0}
+.bands{font-size:13px;line-height:1.5}
+.bands b{font-weight:700}
+.bands span{white-space:nowrap}
+.weapons .note{margin:6px 0 0}
 /* Abilities: plain text with a dotted rule when there's a tooltip */
 .ab[data-tip]{border-bottom:1px dotted var(--navy);cursor:help}
 .ab:focus{outline:1px solid var(--navy);outline-offset:1px}
@@ -151,12 +161,12 @@ footer .look{margin-left:auto;font-size:14px}
 /* Phones: each table row becomes a card – name, Pts and + on top, labelled stats, then equipment and abilities */
 @media screen and (max-width:700px){
   .tablewrap{overflow:visible}
-  table.t:not(.wpn) thead{display:none}
-  table.t:not(.wpn),table.t:not(.wpn) tbody{display:block}
-  table.t:not(.wpn) tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:8px 2px;border-bottom:1px solid var(--row)}
-  table.t:not(.wpn) td{display:block;border:0!important;padding:0;height:auto!important;background:none}
-  table.t:not(.wpn) tr.bad{background:var(--bad-bg)}
-  table.t:not(.wpn) tr.blank{display:none}
+  table.t:not(.keep) thead{display:none}
+  table.t:not(.keep),table.t:not(.keep) tbody{display:block}
+  table.t:not(.keep) tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:8px 2px;border-bottom:1px solid var(--row)}
+  table.t:not(.keep) td{display:block;border:0!important;padding:0;height:auto!important;background:none}
+  table.t:not(.keep) tr.bad{background:var(--bad-bg)}
+  table.t:not(.keep) tr.blank{display:none}
   .k-num{order:0;min-width:18px}
   .k-name{order:1;flex:1 1 0;min-width:0}
   .k-pts{order:2;white-space:nowrap}
@@ -164,28 +174,98 @@ footer .look{margin-left:auto;font-size:14px}
   .k-fa{order:3;white-space:nowrap}
   .k-fa.nofa{display:none!important}
   .k-add{order:4;white-space:nowrap;width:auto!important}
-  table.t:not(.wpn) tr::after{content:"";order:5;flex-basis:100%;height:0}
+  table.t:not(.keep) tr::after{content:"";order:5;flex-basis:100%;height:0}
   .k-st{order:6;text-align:left!important}
   .k-wide{order:7;flex:1 1 100%}
   .k-st[data-l]:not([data-l=""])::before,.k-fa::before{content:attr(data-l) " ";color:var(--note);font-variant:small-caps;letter-spacing:.04em}
   .k-st:empty{display:none!important}
     .add,.rbtn{width:34px;height:32px;font-size:18px}
 }
+/* Game mode: just the sheet – no unit list, no editing controls */
+body.game main{grid-template-columns:1fr}
+body.game .catalogue,body.game .rowtools,body.game .status,body.game .warns,body.game #copy,body.game #clear{display:none!important}
+body.game .fill input,body.game .fill select{pointer-events:none}
+body.game .fill select{background:none;padding-right:0}
+body.game .fill select:disabled{opacity:1;color:var(--ink)}
+@media screen{body.game table.roster tr.blank{display:none}}
+/* Rules panel: Player's Aid pp.1–2 plus ability/trait summaries.
+   A drawer while building; docked beside the sheet in Game mode on wide screens; full-screen on phones. */
+.rules{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);z-index:30;background:var(--paper);border-left:1.5px solid var(--rule);box-shadow:-8px 0 24px rgba(0,0,0,.3);overflow:auto;padding:0 18px 30px;overscroll-behavior:contain}
+.rules[hidden]{display:none}
+.rules-head{position:sticky;top:0;background:var(--paper);padding:16px 0 10px;z-index:2;border-bottom:1px solid var(--row);margin-bottom:6px}
+.rules-head .sec-h{align-items:center}
+.rules-head .ref{margin-left:auto;font-size:13px}
+#rulesSearch{width:100%;margin-top:6px;padding:6px 8px;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);font-size:15px;border-radius:0}
+#rulesSearch:focus{outline:2px solid var(--navy);outline-offset:-1px}
+.rgrp{font-variant:small-caps;letter-spacing:.06em;color:var(--navy);font-size:15px;margin:16px 0 4px}
+.rsec{border-bottom:1px solid var(--row)}
+.rsec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0}
+.rsec>summary::-webkit-details-marker{display:none}
+.rsec>summary .rt{font-weight:700;font-size:16px}
+.rsec>summary .rt::before{content:"▸";color:var(--navy);display:inline-block;width:16px;font-size:13px}
+.rsec[open]>summary .rt::before{content:"▾"}
+.rbody{padding:0 0 10px}
+.rbody p{margin:0 0 5px}
+.rbody .n{display:flex;gap:8px;margin:0 0 4px}
+.rbody .k{flex:0 0 14px;color:var(--navy)}
+.rbody .qsub{font-size:15px;font-weight:700;margin:10px 0 3px}
+.rbody table.t{margin:4px 0 6px}
+.rbody table.t th{font-size:14px;text-align:center}
+.rbody td.mod{text-align:right;white-space:nowrap;width:1%;padding-left:14px}
+.rdl{margin:0}
+.rdl>div{padding:4px 0;border-bottom:1px solid var(--row)}
+.rdl>div:last-child{border-bottom:0}
+.rdl dt{font-weight:700;color:var(--navy)}
+.rdl dd{margin:0}
+.rules .qr-foot{margin-top:8px}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--navy);cursor:pointer}
+.chk input{accent-color:var(--navy)}
+@media (min-width:1150px){
+  body.game.rules-open .work{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;align-items:start}
+  body.game.rules-open .rules{position:sticky;top:12px;margin-top:22px;max-height:calc(100vh - 24px);width:auto;box-shadow:none;border:1px solid var(--row);padding:0 14px 20px}
+}
+/* The Player's Aid pages themselves only appear in print (with the checkbox ticked) */
+.qr{display:none}
+.qr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.qr-grid .sec-h{margin-top:14px}
+.qr-grid>div>.sec-h:first-child{margin-top:0}
+.qr .n{display:flex;gap:8px;margin:0 0 4px}
+.qr .k{flex:0 0 14px;color:var(--navy)}
+.qr p{margin:0 0 5px}
+.qr .qsub{font-size:16px;font-weight:700;margin:12px 0 3px}
+.qr table.t{margin:4px 0 6px}
+.qr table.t th{text-align:center}
+.qr td.mod{text-align:right;white-space:nowrap;width:1%;padding-left:16px}
+.qr-foot{margin-top:14px;border-top:1px solid var(--row);padding-top:6px}
 @media print{
   @page{size:landscape;margin:12mm}
   /* always print on light paper, whatever the screen theme */
   :root[data-theme="dark"]{color-scheme:light;--navy:#3a4a7c;--olive:#5b6b3f;--ink:#1b1b1b;--note:#444;--row:#c4c4c4;--roster-row:#8a8a8a;--paper:#fff;--warn:#8b2e1f;--rule:#3a4a7c;--th-fill:#3a4a7c;--th-ink:#fff;--body-wt:400}
   body{font-size:12px}
   .page{padding:0;max-width:none}
-  .catalogue,.actions,.rowtools,.warns,.status,#tip,.no-print{display:none!important}
+  .catalogue,.actions,.rowtools,.warns,.status,#tip,.no-print,.rules{display:none!important}
+  @page aid{size:letter portrait;margin:11mm}
+  body.print-aid .qr{display:block!important;page:aid;break-before:page;font-size:11.5px;line-height:1.25}
+  .qr .titlebar{margin-bottom:10px}
+  .qr .titlebar h1{font-size:30px}
+  .qr-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+  .qr .sec-h{margin:9px 0 3px}
+  .qr .sec-h h2{font-size:15px}
+  .qr .qsub{font-size:13px;margin:7px 0 2px}
+  .qr table.t th{font-size:12.5px;padding:1px 6px}
+  .qr table.t td{padding:1px 6px;height:auto}
+  .qr .ref{font-size:11.5px}
+  body.print-aid footer{display:none}
+  body.game main{display:block!important}
   main{display:block;margin-top:14px}
   .fill select{background:none;padding-right:0}
   .pip.spent{background:transparent}
   table.t th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table.roster tr.bad td{background:none}
+  table.roster tr.none{display:none}
   .ab[data-tip]{border:0}
   .tablewrap{overflow:visible}
-  .weapons,table.t tr{break-inside:avoid}
+  .weapons,.abbr,table.t tr{break-inside:avoid}
   .sec-h{break-after:avoid}
 }
 </style>
@@ -211,12 +291,16 @@ footer .look{margin-left:auto;font-size:14px}
     <span id="pluck"></span>
     <span class="actions">
       <button class="themesw" id="theme" role="switch" aria-checked="false"><span class="track"></span>Light mode</button>
+      <button class="btn" id="mode" aria-pressed="false">Game mode</button>
+      <button class="btn" id="rulesBtn" aria-expanded="false" aria-controls="rules">Rules</button>
       <button class="btn" id="copy">Copy as text</button>
       <button class="btn" id="clear">Clear</button>
       <button class="btn primary" id="print">Print roster</button>
+      <label class="chk"><input type="checkbox" id="printAid"> with Player's Aid</label>
     </span>
   </div>
 </header>
+<div class="work">
 <main>
   <section class="catalogue">
     <div class="sec-h"><h2 id="facTitle">Units</h2><span class="ref" id="facRef"></span></div>
@@ -228,8 +312,168 @@ footer .look{margin-left:auto;font-size:14px}
     <ul class="warns" id="warns"></ul>
     <div id="rosterWrap"></div>
     <div class="weapons" id="weapons"></div>
+    <div class="abbr">
+      <div class="sec-h"><h2>Abbreviations</h2><span class="ref">Core Rules pp.4–5</span></div>
+      <dl>
+        <div><dt>Sk</dt><dd>Skill: roll 3d6, equal or under to pass</dd></div>
+        <div><dt>T</dt><dd>Toughness: resists melee and blasts</dd></div>
+        <div><dt>Mt</dt><dd>Might: melee damage dice</dd></div>
+        <div><dt>MA</dt><dd>Movement Allowance: inches per Standard Move. <i>8/6</i> = second value once a mount is wounded or a vehicle damaged</dd></div>
+        <div><dt>Pts</dt><dd>Point value</dd></div>
+        <div><dt>FA</dt><dd>Force Allowance: how many per 300-pt patrol, doubled at 600+</dd></div>
+        <div><dt>R</dt><dd>Range Band in inches: −1 to hit per band past the first</dd></div>
+        <div><dt>Sn</dt><dd>Snapshot: taken off Skill for Snapshots and Return Fire</dd></div>
+        <div><dt>D</dt><dd>Damage points a crew, mount or vehicle can take</dd></div>
+        <div><dt>Break</dt><dd>Weapon crew break value (full rulebook)</dd></div>
+        <div><dt>Act.</dt><dd>Vehicle activation: Individual or Crewed (full rulebook)</dd></div>
+        <div><dt>2d6-1</dt><dd>Roll two dice, add them, subtract 1</dd></div>
+        <div><dt>LoS</dt><dd>Line of Sight</dd></div>
+        <div><dt>OOA</dt><dd>Out of Action: seriously hurt or killed</dd></div>
+      </dl>
+      <p class="note">Grenades: every rhyfler (not Creatures) carries Smoke and Fragmentation grenades, thrown up to 10″ (p.22).</p>
+    </div>
   </section>
 </main>
+<aside class="rules" id="rules" aria-label="Rules reference" hidden>
+  <div class="rules-head">
+    <div class="sec-h"><h2>Rules</h2><span class="ref">page numbers are Core Rules pages</span>
+      <button class="rbtn" id="rulesClose" aria-label="Close rules">×</button></div>
+    <input type="search" id="rulesSearch" placeholder="Search: charge, prone, skedaddle…" aria-label="Search the rules">
+  </div>
+  <div id="rulesBody"></div>
+  <p class="note" id="rulesNone" hidden>No rules match that search.</p>
+</aside>
+</div>
+<section class="qr" id="qr-turn">
+<div class="titlebar"><h1>Clash of Rhyfles</h1><span class="sub">Quick Reference: Your Turn</span><span class="refs">page numbers are Core Rules pages</span></div>
+<div class="qr-grid">
+<div>
+<div class="sec-h"><h2>Each Round</h2><span class="ref">p. 11</span></div>
+<div class="n"><b class="k">1</b><div>Opponent draws a card <b>unseen</b>: <b>3, 4 or 5</b> Activations. Start with 3, then ask for a 4th, 5th.</div></div>
+<div class="n"><b class="k">2</b><div>Spend Activations one rhyfler at a time. <b>Max 2 each, only 1 a Combat Task.</b></div></div>
+<div class="n"><b class="k">3</b><div>During your Activations, your opponent may <b>Interrupt</b> with Overwatch or Snapshot shots. <span class="ref">p.20</span></div></div>
+<div class="n"><b class="k">4</b><div><i>Optional:</i> Leader Regroup before using a new card <span class="ref">p.25</span></div></div>
+<div class="n"><b class="k">5</b><div>Reveal and discard the card. Roles swap.</div></div>
+<p class="note"><b>Turn start:</b> shuffle the 10-card deck (3&times;3, 4&times;4, 3&times;5), remove 1 face down. <b>Turn end</b> (deck empty): removed card may trigger a mission event, remove smoke, reshuffle, remove a new card, last active commander draws first. <span class="ref">p.12</span></p>
+
+<div class="sec-h"><h2>Checks</h2><span class="ref">p. 7</span></div>
+<p><b>3d6, equal or under Skill &plusmn; modifiers.</b> Halving rounds down (1 Pluck rounds up).</p>
+
+<div class="sec-h"><h2>Status</h2><span class="ref">p. 6</span></div>
+<div class="tablewrap"><table class="t keep">
+<tr><td><b>Engaged</b></td><td>Base contact. No Ranged Tasks to or from.</td></tr>
+<tr><td><b>Overwatch</b></td><td>May interrupt within 3 Range Bands.</td></tr>
+<tr><td><b>Prone</b></td><td>Prone Movement only. Can shoot, not from behind Obstructing Cover.</td></tr>
+<tr><td><b>Gobsmacked</b></td><td>Prone. Only Prone Movement to cover, or Recover.</td></tr>
+<tr><td><b>OOA</b></td><td>Out of Action: seriously hurt or killed. Lay it on its side. Can be Tended.</td></tr>
+</table></div>
+
+<div class="sec-h"><h2>Pluck</h2><span class="ref">p. 8</span></div>
+<p>Start with <b>5</b>. About 1 per Activation.</p>
+<p><b>Spend:</b> +1 to a Skill check or Might roll &middot; move 1" free &middot; Charge, Group Move, Fire and Advance, Snapshot &middot; round up.</p>
+<p><b>Gain:</b> +1 enemy OOA &middot; +1 Steady &middot; +1 Tend Wounded 4&ndash;6 &middot; +3 to 5 Regroup.</p>
+
+
+</div>
+
+<div>
+<div class="sec-h"><h2>Tasks</h2><span class="ref">pp. 21&ndash;25 &middot; <span class="ref">&#9733;</span> = Combat Task</span></div>
+<div class="tablewrap"><table class="t keep">
+<tr><th>Task</th><th>Effect</th></tr>
+<tr><td><b>Standard Move</b></td><td>Move up to your MA in inches. You may end the move Engaged.</td></tr>
+<tr><td><b>Sprint</b></td><td>Move up to 2&times; MA. You cannot end in contact with an enemy or start within 2" of one (it gets a free melee attack). Overwatch and Snapshot shots at you take -2 and you cannot React. No second move or Charge afterwards.</td></tr>
+<tr><td><b>Prone Move</b></td><td>&frac12; MA.</td></tr>
+<tr><td><b>Disengage</b></td><td>Skill check to break away, then move up to MA. Fail: the enemy gets a free attack, and you move only if you survive. -1 to the check for each extra enemy.</td></tr>
+<tr><td><b>Climb / Jump</b></td><td>See p.21.</td></tr>
+<tr><td><span class="ref">&#9733;</span> <b>Ranged Attack</b></td><td>Enemy in LoS, not Engaged with a friend. See back of this sheet.</td></tr>
+<tr><td><span class="ref">&#9733;</span> <b>Supporting Fire</b></td><td>Each rhyfler with the Support ability within 4" of the firer spends 1 Pluck to give the firer +2 Skill.</td></tr>
+<tr><td><span class="ref">&#9733;</span> <b>Throw Grenade</b></td><td>Prime Explosive first (a separate Activation), then throw up to 10". Roll on the grenade chart (p.22).</td></tr>
+<tr><td><span class="ref">&#9733;</span> <b>Melee Attack</b></td><td>Skill check vs an Engaged enemy. See back of this sheet.</td></tr>
+<tr><td><span class="ref">&#9733;</span> <b>Charge</b></td><td>+1 Pluck. Move 2&times; MA, then Melee if in contact.</td></tr>
+<tr><td><span class="ref">&#9733;</span> <b>Powerful Blow</b></td><td>+1 Pluck. +1 Skill and +1 Might.</td></tr>
+<tr><td><span class="ref">&#9733;</span> <b>Overwatch</b></td><td>Stay on Overwatch until you act again.</td></tr>
+<tr><td><b>Prepare Weapon</b></td><td>Gets a special weapon ready to use. Check its entry in Equipment Traits (pp.32&ndash;35).</td></tr>
+<tr><td><b>Prime Explosive</b></td><td>Arms an explosive. If you drop it while Primed, it blows up on you.</td></tr>
+<tr><td><b>Fire and Advance</b></td><td>+1 Pluck. Your Leader's group lays covering fire and Sprints to cover.</td></tr>
+<tr><td><b>Group Movement</b></td><td>+1 Pluck. Your Leader's group all Move or Sprint together.</td></tr>
+<tr><td><b>Regroup</b></td><td>Uses the whole card. Reveal it and gain Pluck equal to its Activation value.</td></tr>
+<tr><td><b>Steady</b></td><td>+1 Pluck for the next Task.</td></tr>
+<tr><td><b>Recover</b></td><td>Remove Gobsmacked. May stand.</td></tr>
+<tr><td><b>Tend Wounded</b></td><td>Move 1" to an OOA friend, then roll on the Tend Wounded chart (p.25).</td></tr>
+</table></div>
+</div>
+
+</div>
+<p class="note qr-foot"><b>Look up in the rules:</b> Terrain p.9 &middot; Special Abilities pp.26&ndash;31 &middot; Equipment Traits pp.32&ndash;35 &middot; Under Fire p.24</p>
+</section>
+<section class="qr" id="qr-fight">
+<div class="titlebar"><h1>Clash of Rhyfles</h1><span class="sub">Quick Reference: Fighting</span><span class="refs">page numbers are Core Rules pages</span></div>
+<div class="qr-grid">
+<div>
+<div class="sec-h"><h2>Ranged Attack</h2><span class="ref">pp. 14&ndash;16</span></div>
+<p><b>1</b> Declare target, agree LoS. <b>2</b> Target declares Reaction. <b>3</b> Gather modifiers. <b>4</b> Roll 3d6: <b>equal or under hits, target OOA.</b> <b>5</b> Still Ready? Resolve its Reaction.</p>
+<div class="tablewrap"><table class="t keep">
+<tr><th colspan="2">Modifiers to the Target Number</th></tr>
+<tr><td>Each Range Band past the 1st</td><td class="mod"><b>-1</b></td></tr>
+<tr><td>Light / Normal / Heavy cover</td><td class="mod"><b>-1 / -2 / -3</b></td></tr>
+<tr><td>Smoke on the LoS</td><td class="mod"><b>-2</b></td></tr>
+<tr><td>Target Prone</td><td class="mod"><b>-2</b></td></tr>
+<tr><td>Target Sprinted / moved at speed</td><td class="mod"><b>-2</b></td></tr>
+<tr><td>Target Returns Fire</td><td class="mod"><b>-1</b></td></tr>
+<tr><td>Target Skedaddles</td><td class="mod"><b>-4</b></td></tr>
+</table></div>
+<p class="note">A Range Band is set by the weapon (p.5). Nothing beyond -3 except Range and Skedaddle. Same-type cover does not stack. Prone does not stack with Obstructing Cover.</p>
+<div class="tablewrap"><table class="t keep">
+<tr><th colspan="2">Roll result</th></tr>
+<tr><td><b>3</b></td><td>Auto hit, OOA, plus a free Activation</td></tr>
+<tr><td><b>4&ndash;5</b></td><td>Auto hit, OOA</td></tr>
+<tr><td><b>16&ndash;17</b></td><td>Malfunction: firer Gobsmacked</td></tr>
+<tr><td><b>18</b></td><td>Explodes: firer OOA</td></tr>
+</table></div>
+<h3 class="qsub">Reactions <span class="ref">p.16</span></h3>
+<p><b>Skedaddle:</b> the target moves up to its MA to the nearest cover, then the attacker rolls. <b>12 or less:</b> attacker picks the path and the target ends Gobsmacked and Prone (the chart on p.16 lists only Gobsmacked). <b>13 or more:</b> target picks the path and ends Prone. <b>No cover:</b> move 1", ending Prone and Gobsmacked.</p>
+<p><b>Return Fire:</b> a Ready target shoots back for free, using its Snapshot value as the Target Number (no ability bonuses).</p>
+
+<h3 class="qsub">Interrupts <span class="ref">p.20</span></h3>
+<p><b>Overwatch:</b> a rhyfler on Overwatch shoots first at an enemy that Moves or attacks within 3 Range Bands. <b>Snapshot:</b> spend 1 Pluck to shoot a mover within 3 Range Bands, using the Snapshot value. In both cases the active rhyfler may React but loses its Task.</p>
+</div>
+
+<div>
+<div class="sec-h"><h2>Melee Attack</h2><span class="ref">p. 17</span></div>
+<p>Must be <b>Engaged</b> (Gobsmacked: Recover first). Roll 3d6 vs Target Number. Fail ends it. On a hit, roll <b>Might</b> vs the target's <b>Toughness</b>.</p>
+<div class="tablewrap"><table class="t keep">
+<tr><th colspan="2">Modifiers</th></tr>
+<tr><td>Each extra friend / extra enemy</td><td class="mod"><b>+1 / -1</b></td></tr>
+<tr><td>Target Prone or Gobsmacked</td><td class="mod"><b>+2</b></td></tr>
+<tr><td>Target behind Obstructing Cover</td><td class="mod"><b>-2</b></td></tr>
+</table></div>
+<div class="tablewrap"><table class="t keep">
+<tr><th colspan="2">Roll result</th></tr>
+<tr><td><b>3</b></td><td>Auto hit, Might &times;3</td></tr>
+<tr><td><b>4&ndash;5</b></td><td>Auto hit, Might &times;2</td></tr>
+<tr><td><b>16&ndash;17</b></td><td>Miss. Target gets a free melee attack.</td></tr>
+<tr><td><b>18</b></td><td>Miss. Free attack, Might doubled.</td></tr>
+</table></div>
+<div class="tablewrap"><table class="t keep">
+<tr><th colspan="2">Might vs Toughness</th></tr>
+<tr><td><b>Under / equal</b></td><td>No damage (equal: may push 1")</td></tr>
+<tr><td><b>Over T</b></td><td>Gobsmacked (T = Toughness)</td></tr>
+<tr><td><b>2&times;T / 3&times;T</b></td><td>OOA / Killed</td></tr>
+</table></div>
+<p class="note">A Gobsmacked target hit again in melee is OOA.</p>
+
+<div class="sec-h"><h2>Blast Attack</h2><span class="ref">pp. 18&ndash;19</span></div>
+<p>Place the template centred on the target. Roll a Skill check: only Range and Cover modify it, and nobody under the template can React.</p>
+<p><b>Pass:</b> it stays centred. <b>Fail:</b> it drifts 3". On 12 or less the attacker moves it; on 13+ the target's commander moves it 3" + D3". <b>16&ndash;17:</b> malfunction. <b>18:</b> centres on the firer.</p>
+<p><b>Take Cover:</b> Skill check at -1 (Small), -2 (Medium) or -3 (Large cover). Success halves Might. Obstructing Cover plus success: no damage, but Prone.</p>
+<p><b>Blast Might vs Toughness:</b> under, pushed out of the template &middot; equal, out and Prone &middot; over, out and Gobsmacked &middot; 2&times;T, OOA &middot; 3&times;T, Killed.</p>
+
+
+</div>
+
+</div>
+<p class="note qr-foot"><b>Look up in the rules:</b> Ranged pp.14&ndash;16 &middot; Melee p.17 &middot; Blasts pp.18&ndash;19 &middot; Interruptions p.20 &middot; Grenade charts p.22</p>
+</section>
 <footer>
   <span class="sc">Clash of Rhyfles</span>
   <span class="look"><b>Look up in the rules:</b> Profiles from <i>Faction Profiles 10/26</i> · Special Abilities pp.26–31 · Equipment Traits pp.32–35</span>
@@ -298,8 +542,27 @@ const ABIL = {
   "Home Army":"Medic (as a Cook). Adds 2 Event Cards; activates only on those. Hitting her means a roll on They Shot Mum!",
   "Like This!!":"Once per battle, after a Militia Rhyfler in range misses, spend Pluck for an immediate Crack Shot with +1 per Pluck.",
   "Grafaenk Lance":"Throw Lance (Prime Explosive): 3\" move then throw at a tractor within 6\"; roll on the Grafaenk Mk4 Lance chart.",
+  // Equipment traits (Core Rules pp.32–35, Profiles 10/26)
+  "Automatic":"Area Fire: cover targets with a Medium template and attack each one at an extra −X. Reduces Obstructing Cover by 1. Not usable as a Reaction.",
+  "Blast":"Blast (size, Might): hits everything under a Small (1\"), Medium (3\") or Large (5\") template with that Might.",
+  "Bolt Action":"Slow Reload. May make a Crack Shot instead of a normal Ranged Attack: no Range Band penalties (not for Return Fire, Snapshot or Overwatch).",
+  "Braced":"−1 Skill unless the firer is Prone or in base contact with cover. Also applies to Return Fire, Snapshot and Overwatch.",
+  "Heavy":"Heavy (X, Y): X rhyflers next to it can move it Y\" with one Standard Move. No Sprinting while carrying it.",
+  "Large Caliber":"Reduces Obstructing Cover by 1 (Light is ignored, Normal becomes −1). 1d6+2 Might against armored vehicles.",
+  "Loader":"+1 to the Skill Check while the firer is in base contact with its designated Loader.",
+  "Scattergun":"Normal fire within 1 Range Band only. Volley Fire (Prepared): roll on the Scattergun chart, then attack everyone in a 1\"-wide line one band long.",
+  "Select Fire":"Select Fire (X): attack up to X targets within a Medium template, each at an extra penalty equal to the Snapshot value. Or fire normally at one target.",
+  "Shotgun":"No normal range penalties. Band 1: +1. Band 2: +1 extra target within 1\". Band 3: −2, up to 2 extra targets within 2\". Can't fire past 3 bands.",
+  "Slow Reload":"Spend an Activation to reload after a Ranged Attack. An unloaded weapon can't fire.",
+  "Tractor Slugs":"Prepare Weapon to load solid slugs. Might vs armored targets: 2d6 in band 1, 1d6+2 in band 2, 1d6 in band 3.",
+  "Indirect Fire":"Prepare Weapon. Ignores Cover for the Blast Point but always −1; −3 without Line of Sight. The opponent decides any scatter.",
+  "Smoke Pot":"Thrown up to 1 Range Band. The template stays until your next Round as Smoke (−1 Obscuring Cover).",
+  "Thrown Weapon":"Thrown once per battle at an enemy within 3 Range Bands. Can be recovered from a Gobsmacked or OOA target with an Activation.",
+  "AP Shell":"Default Splagen B.e shell. A Loader with Switch Ammo can Prepare Weapon to swap to the AT Shell.",
+  "AT Shell":"Secondary Splagen B.e shell: a Loader with Switch Ammo must Prepare Weapon each time it is used.",
 };
 function abilInfo(a){
+  a=a.replace(/[“”"]/g,"").trim();
   const base=a.replace(/\s*[\(\[].*$/,"").trim();
   return ABIL[base]||ABIL[a]||null;
 }
@@ -869,6 +1132,21 @@ function renderCatalogue(chk){
 }
 function sessionStorageGet(){try{return sessionStorage.getItem("rb-open-"+state.faction);}catch(e){return null;}}
 
+// Range bands in inches with the to-hit modifier for each (Core Rules p.15, Shotgun/Scattergun p.34–35)
+const IN="″";
+function rangeBands(w){
+  const r=+w.r, tr=w.tr||"";
+  if(!r) return /only/.test(w.r)?esc(w.r.replace('"',IN)):"—";
+  const b=n=>`${n*r}${IN}`;
+  const parts=
+    /Shotgun/.test(tr)?[`≤${b(1)} <b>+1</b>`,`≤${b(2)} ±0, +1 target`,`≤${b(3)} <b>−2</b>, +2 targets`,`<i>max ${b(3)}</i>`]:
+    /Scattergun/.test(tr)?[`≤${b(1)} ±0`,`<i>1 band only</i>`,`(Volley Fire: 1″-wide line, 1 band)`]:
+    /Smoke Pot/.test(tr)?[`≤${b(1)}`,`<i>1 band only</i>`]:
+    /Thrown Weapon/.test(tr)?[`≤${b(1)} ±0`,`≤${b(2)} <b>−1</b>`,`≤${b(3)} <b>−2</b>`,`<i>max ${b(3)}, once per battle</i>`]:
+    [`≤${b(1)} ±0`,`≤${b(2)} <b>−1</b>`,`≤${b(3)} <b>−2</b>`,`≤${b(4)} <b>−3</b>`,`…`];
+  return parts.map(x=>`<span>${x}</span>`).join(" · ");
+}
+
 function renderRoster(chk){
   const over=chk.total>state.cap;
   $("#total").textContent=chk.total; $("#total").classList.toggle("over",over);
@@ -885,6 +1163,7 @@ function renderRoster(chk){
     return `<tr class="${chk.bad.has(e.i)?"bad":""}"><td class="num k-num">${n+1}</td>${name}${
       e.unit.kind==="v"?(v=>`${st("Sk",v.sk)}${st("T",v.t)}${st("Mt","—")}${st("MA",v.ma)}<td class="c k-pts"><b>${p.pts}</b></td><td class="k-wide">${vWeapons(v)}</td><td class="k-wide">${esc([`Crew ${v.crew}`,v.act&&`${v.act} Activation`,v.crewUnit&&`D ${v.d}`,v.crewUnit&&v.brk!=="—"&&`Break ${v.brk}`,v.type].filter(Boolean).join(" · "))}${v.abil.length?"<br>"+vAbil(v):""}</td>`)(vinfo(e.unit))
       :`${st("Sk",p.sk)}${st("T",p.t)}${st("Mt",p.mt)}${st("MA",p.ma)}<td class="c k-pts"><b>${p.pts}</b></td>${wide(esc(p.eq))}${wide(abHTML(p.ab))}`}${tools}</tr>`;});
+  if(!chk.es.length) rows.push(`<tr class="none"><td colspan="10" class="note">No rhyflers yet. ${document.body.classList.contains("game")?"Tap <b>Edit patrol</b> to build one.":"Add them from the list."}</td></tr>`);
   for(let n=chk.es.length;n<ROSTER_ROWS;n++) rows.push(`<tr class="blank"><td class="num">${n+1}</td>${"<td></td>".repeat(8)}<td class="rowtools"></td></tr>`);
   $("#rosterWrap").innerHTML=`<div class="tablewrap"><table class="t roster"><thead><tr><th>#</th><th>Rhyfler</th><th>Sk</th><th>T</th><th>Mt</th><th>MA</th><th>Pts</th><th>Equipment</th><th>Special Abilities</th><th class="rowtools"></th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
   // weapon reference for weapons in use
@@ -892,8 +1171,9 @@ function renderRoster(chk){
   chk.es.forEach(e=>splitEq(e.p.eq).forEach(it=>{const w=matchWeapon(f,it);if(w)hit.add(w);}));
   const used=f.weapons.filter(w=>hit.has(w));
   $("#weapons").innerHTML=used.length?`<div class="sec-h"><h2>Weapons</h2><span class="ref">weapon attributes p.5</span></div>
-    <div class="tablewrap"><table class="t wpn"><thead><tr><th class="l">Weapon</th><th>R</th><th>Sn</th><th class="l">Traits</th></tr></thead><tbody>${
-    used.map(w=>`<tr><td class="nm">${esc(w.n)}</td><td class="c">${esc(w.r)}</td><td class="c">${esc(w.sn)}</td><td>${abHTML(w.tr)}</td></tr>`).join("")}</tbody></table></div>`:"";
+    <div class="tablewrap"><table class="t wpn keep"><thead><tr><th class="l">Weapon</th><th>R</th><th>Sn</th><th class="l">Range bands (to hit)</th><th class="l">Traits</th></tr></thead><tbody>${
+    used.map(w=>`<tr><td class="nm">${esc(w.n)}</td><td class="c">${esc(w.r)}</td><td class="c">${esc(w.sn)}</td><td class="bands">${rangeBands(w)}</td><td>${abHTML(w.tr)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note">No maximum range: −1 per Range Band past the first (Core Rules p.15). Overwatch and Snapshot only within 3 bands. Crack Shot and Aimed Shot ignore range penalties.</p>`:"";
 }
 
 // Equipment text is free-form ("Sketych Rifle", "Bogen w/Bayonet", "2 GREE Pistols"), so match each item
@@ -930,6 +1210,20 @@ $("#cap").onchange=e=>{state.cap=+e.target.value;render();};
 ["commander","patrol","mission"].forEach(id=>$("#"+id).oninput=e=>{state[id]=e.target.value;save();});
 $("#clear").onclick=()=>{if(roster().length&&confirm(`Clear the ${fac().name} patrol?`)){state.rosters[state.faction]=[];state.pluck=0;render();}};
 $("#print").onclick=()=>{render();print();};
+const printAid=$("#printAid");
+const syncPrintAid=()=>document.body.classList.toggle("print-aid",printAid.checked);
+printAid.checked=!!state.printAid; syncPrintAid();
+printAid.onchange=()=>{state.printAid=printAid.checked;syncPrintAid();save();};
+const modeBtn=$("#mode");
+function applyMode(){
+  document.body.classList.toggle("game",!!state.game);
+  modeBtn.textContent=state.game?"Edit patrol":"Game mode";
+  modeBtn.setAttribute("aria-pressed",!!state.game);
+  ["commander","patrol","mission"].forEach(id=>$("#"+id).readOnly=!!state.game);
+  $("#faction").disabled=$("#cap").disabled=!!state.game;
+}
+modeBtn.onclick=()=>{state.game=!state.game;applyMode();render();scrollTo(0,0);};
+applyMode();
 const themeSw=$("#theme");
 const syncTheme=()=>themeSw.setAttribute("aria-checked",document.documentElement.dataset.theme==="light");
 themeSw.onclick=()=>{
@@ -964,6 +1258,77 @@ document.addEventListener("toggle",e=>{
   const open=[...document.querySelectorAll("details.cat[open]")].map(d=>d.dataset.cat);
   try{sessionStorage.setItem("rb-open-"+state.faction,JSON.stringify(open));}catch(err){}
 },true);
+// ---------- Rules panel ----------
+const TRAIT_NAMES=new Set(["Automatic","Blast","Bolt Action","Braced","Heavy","Large Caliber","Loader","Scattergun","Select Fire","Shotgun","Slow Reload","Tractor Slugs","Indirect Fire","Smoke Pot","Thrown Weapon","AP Shell","AT Shell","Grafaenk Lance"]);
+function buildRules(){
+  const body=$("#rulesBody"); body.innerHTML="";
+  const group=t=>{const h=document.createElement("h3");h.className="rgrp";h.textContent=t;body.append(h);};
+  const section=(title,ref)=>{const d=document.createElement("details");d.className="rsec";
+    d.innerHTML=`<summary><span class="rt">${esc(title)}</span>${ref?`<span class="ref">${ref}</span>`:""}</summary><div class="rbody"></div>`;
+    body.append(d);return d.querySelector(".rbody");};
+  // Your Turn / Fighting: split the Player's Aid pages into one collapsible section per heading
+  [["qr-turn","Your Turn"],["qr-fight","Fighting"]].forEach(([id,t])=>{
+    group(t);
+    document.querySelectorAll(`#${id} .qr-grid>div`).forEach(col=>{
+      let tgt=null;
+      [...col.children].forEach(el=>{
+        if(el.matches(".sec-h")) tgt=section(el.querySelector("h2").textContent,el.querySelector(".ref")?.innerHTML);
+        else if(tgt) tgt.append(el.cloneNode(true));
+      });
+    });
+    body.append(document.querySelector(`#${id} .qr-foot`).cloneNode(true));
+  });
+  // Special Abilities / Equipment Traits from the tooltip glossary (duplicate spellings dropped)
+  group("Special Abilities & Traits");
+  const seen=new Set(), ab=[], tr=[];
+  Object.entries(ABIL).forEach(([k,v])=>{if(seen.has(v))return;seen.add(v);(TRAIT_NAMES.has(k)?tr:ab).push([k,v]);});
+  const dl=list=>`<dl class="rdl">${list.sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  section("Special Abilities","pp.26–31 · Profiles").innerHTML=dl(ab);
+  section("Equipment Traits","pp.32–35").innerHTML=dl(tr);
+}
+// Show sections that mention the search; inside tables and lists, only the matching rows
+function filterRules(q){
+  q=q.trim().toLowerCase(); let any=false;
+  document.querySelectorAll("#rulesBody .rsec").forEach(d=>{
+    const rows=[...d.querySelectorAll(".rbody tr, .rdl>div")].filter(r=>r.querySelector("td,dd"));
+    if(!q){d.hidden=false;d.open=false;rows.forEach(r=>r.hidden=false);return;}
+    const titleHit=d.querySelector("summary").textContent.toLowerCase().includes(q);
+    let rowHit=false;
+    rows.forEach(r=>{const hit=titleHit||r.textContent.toLowerCase().includes(q);r.hidden=!hit;if(hit&&!titleHit)rowHit=true;});
+    const textHit=d.textContent.toLowerCase().includes(q);
+    if(textHit&&!titleHit&&!rowHit) rows.forEach(r=>r.hidden=false);
+    d.hidden=!textHit; d.open=textHit; if(textHit) any=true;
+  });
+  document.querySelectorAll("#rulesBody .rgrp").forEach(h=>{
+    let n=h.nextElementSibling,vis=false;
+    while(n&&!n.matches(".rgrp")){if(n.matches(".rsec")&&!n.hidden)vis=true;n=n.nextElementSibling;}
+    h.hidden=!!q&&!vis;});
+  document.querySelectorAll("#rulesBody .qr-foot").forEach(f=>f.hidden=!!q);
+  $("#rulesNone").hidden=!q||any;
+}
+function setRules(open){
+  state.rules=open; save();
+  document.body.classList.toggle("rules-open",open);
+  $("#rules").hidden=!open; $("#rulesBtn").setAttribute("aria-expanded",open);
+}
+function openRules(q){
+  setRules(true);
+  if(q!=null){$("#rulesSearch").value=q;filterRules(q);}
+  $("#rules").scrollTop=0;
+}
+buildRules();
+setRules(!!state.rules);
+$("#rulesBtn").onclick=()=>state.rules?setRules(false):openRules();
+$("#rulesClose").onclick=()=>setRules(false);
+$("#rulesSearch").oninput=e=>filterRules(e.target.value);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.rules)setRules(false);});
+// tapping an ability or trait opens the rules panel searched to it (hover still shows the tooltip)
+document.addEventListener("click",e=>{
+  const a=e.target.closest(".ab[data-tip]"); if(!a||e.target.closest("#rules")) return;
+  tip.style.display="none";
+  openRules(a.dataset.name.replace(/[“”"]/g,"").replace(/\s*[\(\[].*$/,"").trim());
+});
+
 // ability tooltips
 const tip=$("#tip");
 function showTip(el){const t=el.dataset.tip;if(!t){tip.style.display="none";return;}
