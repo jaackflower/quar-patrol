@@ -353,6 +353,9 @@ body.game .tabacts .edit{display:none}
   @page roster{size:landscape;margin:12mm}
   body.print-aid,body.print-aid .page{page:aid}
   body.print-aid header,body.print-aid .work{page:roster}
+  /* only the roster sheet is landscape: weapons, abilities and abbreviations are reference pages, portrait like the aid */
+  @page ref{size:letter portrait;margin:11mm}
+  .work .refpages,footer{page:ref}
   .qr .titlebar{margin-bottom:10px}
   .qr .titlebar h1{font-size:30px}
   .qr-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
@@ -430,6 +433,7 @@ body.game .tabacts .edit{display:none}
     <div class="status" id="status"></div>
     <ul class="warns" id="warns"></ul>
     <div id="rosterWrap"></div>
+    <div class="refpages">
     <div class="weapons" id="weapons"></div>
     <div class="abprint" id="abPrint"></div>
     <div class="abbr">
@@ -451,6 +455,7 @@ body.game .tabacts .edit{display:none}
         <div><dt>OOA</dt><dd>Out of Action: seriously hurt or killed</dd></div>
       </dl>
       <p class="note">Grenades: every rhyfler (not Creatures) carries Smoke and Fragmentation grenades, thrown up to 10″ (p.22).</p>
+    </div>
     </div>
   </section>
 </main>
