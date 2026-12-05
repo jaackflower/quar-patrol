@@ -1455,7 +1455,7 @@ async function shareLink(p){
   const d={f:p.faction,c:p.cap,n:p.patrol.trim()||undefined,m:p.commander.trim()||undefined,s:p.mission.trim()||undefined,u};
   let bytes=new TextEncoder().encode(JSON.stringify(d)),v="0";
   if(window.CompressionStream){bytes=await pipe(bytes,CompressionStream);v="1";}
-  return location.href.split("#")[0]+"#p="+v+b64u.enc(bytes);
+  return location.href.split(/[?#]/)[0]+"#p="+v+b64u.enc(bytes); // no ?query, so tracking tags don't ride along
 }
 async function readLink(v,s){
   let bytes=b64u.dec(s);
