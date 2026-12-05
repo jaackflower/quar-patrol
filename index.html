@@ -199,6 +199,9 @@ footer .look{margin-left:auto;font-size:14px}
 .cat tr.in td{background:var(--hover)}
 .cat tr.in td:first-child{box-shadow:inset 3px 0 0 var(--olive)}
 .inpat{display:inline-block;margin-left:6px;font-size:13px;font-weight:700;color:var(--olive);white-space:nowrap}
+.why{display:inline-block;margin-left:6px;font-size:13px;font-weight:400;font-style:italic;color:var(--warn);white-space:nowrap}
+.cat tr.nofit>td{opacity:.5}
+.cat tr.nofit:hover>td,.cat tr.nofit:focus-within>td{opacity:1}
 .add.just{animation:just .6s}
 @keyframes just{0%{transform:scale(1.25);filter:brightness(1.4)}100%{transform:none}}
 /* Phones: a bar along the bottom with the patrol's size and points */
@@ -1264,8 +1267,7 @@ function renderCatalogue(chk){
   }
   const openCats=JSON.parse(sessionStorageGet()||"null");
   const inPat={}; chk.es.forEach(e=>inPat[e.key]=(inPat[e.key]||0)+1);
-  const inCls=k=>inPat[k]?' class="in"':"";
-  const badge=k=>inPat[k]?`<span class="inpat">${inPat[k]} taken</span>`:"";
+  const left=state.cap-chk.total;
   $("#catalogue").innerHTML=Object.entries(f.cats).map(([cat,list],ci)=>{
     const open=openCats?openCats.includes(cat):ci<4;
     const rows=list.map(x=>{
@@ -1276,13 +1278,17 @@ function renderCatalogue(chk){
       const sel=loSel[x.key]||0;
       const lo=x.loadouts?`<select data-lo="${x.key}" aria-label="${esc(x.name)} loadout">${x.loadouts.map((l,i)=>`<option value="${i}" ${i===sel?"selected":""}>${esc(l.eq)}${l.pts&&l.pts!==x.pts?` (${l.pts})`:""}</option>`).join("")}</select>`:"";
       const p=profile(x,sel);
-      const name=`<td class="k-name"><div class="nm">${esc(x.name)}${badge(x.key)}</div>${x.dis?`<div class="dis">Dismounted: ${esc(x.dis)}</div>`:""}${x.note?`<div class="note">${esc(x.note)}</div>`:""}</td>`;
+      // grey out what can't go in now: too dear for the points left, or at its Force Allowance
+      const why=lim!=null&&used>=lim?"limit reached":p.pts>left?`${p.pts-left} pts over`:"";
+      const tr=`<tr class="${inPat[x.key]?"in":""}${why?" nofit":""}">`;
+      const badge=(inPat[x.key]?`<span class="inpat">${inPat[x.key]} taken</span>`:"")+(why?`<span class="why">${why}</span>`:"");
+      const name=`<td class="k-name"><div class="nm">${esc(x.name)}${badge}</div>${x.dis?`<div class="dis">Dismounted: ${esc(x.dis)}</div>`:""}${x.note?`<div class="note">${esc(x.note)}</div>`:""}</td>`;
       const tail=`<td class="c k-pts"><b>${p.pts}</b></td><td class="c fa k-fa ${faCls} ${faTxt==="—"?"nofa":""}" data-l="FA">${faTxt}</td><td class="c k-add"><button class="add" data-add="${x.key}" aria-label="Add ${esc(x.name)}">+</button></td>`;
-      if(x.kind==="v"){const v=vinfo(x), nm=`<td class="k-name"><div class="nm">${esc(x.name)}${badge(x.key)}</div>${vNotes(x,v)}</td>`;
+      if(x.kind==="v"){const v=vinfo(x), nm=`<td class="k-name"><div class="nm">${esc(x.name)}${badge}</div>${vNotes(x,v)}</td>`;
         return v.crewUnit
-          ?`<tr${inCls(x.key)}>${nm}${st("Crew",v.crew)}${st("Sk",v.sk)}${st("T",v.t)}${st("D",v.d)}${st("Break",v.brk)}${st("MA",v.ma)}${wide(vWeapons(v))}${wide(vAbil(v))}${tail}</tr>`
-          :`<tr${inCls(x.key)}>${nm}${st("Act.",v.act)}${st("Crew",v.crew)}${st("Sk",v.sk)}${st("MA",v.ma)}${st("T",v.t)}${wide(vWeapons(v))}${wide(vAbil(v))}${tail}</tr>`;}
-      return `<tr${inCls(x.key)}>${name}${st("Sk",p.sk)}${st("T",p.t)}${st("Mt",p.mt)}${st("MA",p.ma)}${wide(x.loadouts?lo:esc(p.eq))}${wide(abHTML(p.ab))}${tail}</tr>`;
+          ?`${tr}${nm}${st("Crew",v.crew)}${st("Sk",v.sk)}${st("T",v.t)}${st("D",v.d)}${st("Break",v.brk)}${st("MA",v.ma)}${wide(vWeapons(v))}${wide(vAbil(v))}${tail}</tr>`
+          :`${tr}${nm}${st("Act.",v.act)}${st("Crew",v.crew)}${st("Sk",v.sk)}${st("MA",v.ma)}${st("T",v.t)}${wide(vWeapons(v))}${wide(vAbil(v))}${tail}</tr>`;}
+      return `${tr}${name}${st("Sk",p.sk)}${st("T",p.t)}${st("Mt",p.mt)}${st("MA",p.ma)}${wide(x.loadouts?lo:esc(p.eq))}${wide(abHTML(p.ab))}${tail}</tr>`;
     }).join("");
     const kind=list.every(x=>x.kind==="v")?(list.every(x=>vinfo(x).crewUnit)?"crew":"veh"):"r";
     const addTh=`<th><span style="position:absolute;left:-9999px">Add</span></th>`;
