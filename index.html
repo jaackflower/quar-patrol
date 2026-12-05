@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quar Patrol</title>
 <meta name="description" content="Build Clash of Rhyfles patrols for Quar: all 12 factions, points and Force Allowance checks, a printable roster, and a searchable rules reference for the table.">
-<meta name="theme-color" content="#1e1e2e">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,9 +24,9 @@
 <meta name="twitter:description" content="All 12 factions, points and Force Allowance checks, a printable roster, and a searchable rules reference for the table.">
 <meta name="twitter:image" content="https://quarpatrol.com/og.png">
 <script>
-// Every visit starts dark; the switch only holds for this tab (sessionStorage). Set before first paint so there's no white flash.
+// Every visit starts light; the switch only holds for this tab (sessionStorage). Set before first paint so there's no flash.
 try{localStorage.removeItem("rb-theme");}catch(e){}
-try{document.documentElement.dataset.theme=sessionStorage.getItem("qp-theme")==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}
+try{document.documentElement.dataset.theme=sessionStorage.getItem("qp-theme")==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,7 @@ try{document.documentElement.dataset.theme=sessionStorage.getItem("qp-theme")===
   --body:"Crimson Pro","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
   --title:"IM Fell English","Palatino Linotype",Palatino,Georgia,serif;
 }
-/* Dark mode (default): Catppuccin Mocha – catppuccin.com/palette */
+/* Dark mode (the switch): Catppuccin Mocha – catppuccin.com/palette */
 :root[data-theme="dark"]{
   color-scheme:dark;
   --paper:#1e1e2e;    /* Base */
@@ -86,6 +86,9 @@ button,select,input{font:inherit;color:inherit}
 .fill label,.fill .ptsfill{display:flex;align-items:baseline;gap:10px;font-weight:700;font-size:16px;flex:1 1 200px;min-width:0}
 .fill .ptsfill{flex:0 1 auto}
 .fill input,.fill select{flex:1;min-width:0;border:0;border-bottom:1.5px solid var(--ink);background:transparent;font-weight:400;font-size:15px;padding:0 2px 1px;border-radius:0;outline:0}
+/* an unnamed patrol: red rule and a pencilled prompt until it has a name */
+#patrol:placeholder-shown{border-bottom-color:var(--warn)}
+#patrol::placeholder{color:var(--warn);font-style:italic;opacity:.85}
 .fill select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:16px;
   background:linear-gradient(45deg,transparent 50%,var(--navy) 50%) right 6px center/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--navy) 50%) right 1px center/5px 5px no-repeat}
 .fill input:focus,.fill select:focus{border-bottom-color:var(--navy)}
@@ -97,7 +100,10 @@ button,select,input{font:inherit;color:inherit}
 .pluckrow .hint{font-size:14px}
 #pluck{display:flex;gap:8px}
 .pip{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--navy);background:transparent;padding:0;cursor:pointer}
-.pip.spent{background:var(--navy)}
+.pip.held{background:var(--navy)}
+.pluckn{display:inline-block;min-width:1.2em;color:var(--navy)}
+#pluckReset{font-size:14px;font-style:italic}
+.hint.prt{display:none}
 .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1.5px solid var(--navy);background:var(--paper);color:var(--navy);font-weight:700;font-variant:small-caps;letter-spacing:.06em;font-size:15px;padding:2px 12px;cursor:pointer}
 .btn:hover{background:var(--hover)}
@@ -157,7 +163,7 @@ table.roster tr.blank td{height:34px}
 .warns{list-style:none;margin:0 0 10px;padding:6px 10px;border-left:3px solid var(--warn)}
 .warns.ok{border-left-color:var(--olive)}
 .warns li{color:var(--warn);font-size:14px}
-.warns.ok li{color:var(--olive);font-weight:600}
+.warns.ok li{color:var(--olive);font-style:italic}
 .weapons{margin-top:20px}
 
 /* Abbreviations cheat sheet, like the Player's Aid box */
@@ -255,7 +261,7 @@ footer .look{margin-left:auto;font-size:14px}
 }
 /* Game mode: just the sheet – no unit list, no editing controls */
 body.game main{grid-template-columns:1fr}
-body.game .catalogue,body.game .rowtools,body.game .status,body.game .warns,body.game #copy,body.game #clear{display:none!important}
+body.game .catalogue,body.game .rowtools,body.game .status,body.game .warns,body.game #clear{display:none!important}
 body.game .fill input,body.game .fill select{pointer-events:none}
 body.game .fill select{background:none;padding-right:0}
 body.game .fill select:disabled{opacity:1;color:var(--ink)}
@@ -290,6 +296,27 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
 .rdl dt{font-weight:700;color:var(--navy)}
 .rdl dd{margin:0}
 .rules .qr-foot{margin-top:8px}
+/* Folder tabs: one per saved patrol, sitting on top of the sheet */
+.tabs{display:flex;align-items:flex-end;padding:4px 10px 0;scroll-padding-inline-end:56px;margin:0 -4px 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  background:linear-gradient(var(--navy),var(--navy)) left bottom/100% 1.5px no-repeat}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;z-index:0;flex:0 0 auto;border:0;background:none;color:var(--note);font:inherit;font-size:15px;line-height:1.2;padding:7px 22px 6px;margin-right:-8px;cursor:pointer}
+.tab::before{content:"";position:absolute;inset:0;z-index:-1;border:1.5px solid var(--roster-row);border-bottom:0;border-radius:6px 6px 0 0;background:var(--hover);transform:perspective(40px) rotateX(3deg);transform-origin:bottom}
+.tab:not([aria-current="true"])::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--navy)}
+.tab span{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-current="true"]{z-index:3;color:var(--ink);font-weight:700}
+.tab[aria-current="true"]::before{background:var(--paper);border-color:var(--navy)}
+.tab.unnamed span{font-style:italic}
+.tab.new{color:var(--navy);font-weight:700;font-size:18px;padding:4px 18px 3px;margin-left:4px}
+.tab.new{position:sticky;right:0;z-index:4} /* stays in reach when the tabs scroll */
+.tabline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;min-height:20px;margin:0 0 6px;font-size:14px;font-style:italic;color:var(--note)}
+.tabline b{font-style:normal;color:var(--ink)}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--navy);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.lnk:hover{text-decoration-style:solid}
+.tabacts{margin-left:auto;white-space:nowrap}
+body.game .tabacts .edit{display:none}
+@media (max-width:600px){.tab{font-size:14px;padding:7px 18px 6px}.tab span{max-width:130px}}
 .chk{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--navy);cursor:pointer}
 .chk input{accent-color:var(--navy)}
 /* Wide screens: the panel docks beside the page (both modes) so it never covers the header buttons or the roster */
@@ -319,7 +346,7 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
   :root[data-theme="dark"]{color-scheme:light;--navy:#3a4a7c;--olive:#5b6b3f;--ink:#1b1b1b;--note:#444;--row:#c4c4c4;--roster-row:#8a8a8a;--paper:#fff;--warn:#8b2e1f;--rule:#3a4a7c;--th-fill:#3a4a7c;--th-ink:#fff;--body-wt:400}
   body{font-size:12px}
   .page{padding:0;max-width:none}
-  .catalogue,.actions,.rowtools,.warns,.status,#tip,.no-print,.rules{display:none!important}
+  .catalogue,.actions,.rowtools,.warns,.status,#tip,.no-print,.rules,.tabs,.tabline{display:none!important}
   @page aid{size:letter portrait;margin:11mm}
   body.print-aid .qr{display:block!important;page:aid;break-before:page;font-size:11.5px;line-height:1.25}
   /* name the roster pages too: otherwise Firefox adds a blank landscape page after the aid pages */
@@ -342,9 +369,13 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
   .work{display:block!important}
   main{display:block;margin-top:14px}
   .fill select{display:none}
+  #patrol::placeholder{color:transparent}
+  #patrol:placeholder-shown{border-bottom-color:var(--ink)}
   .fill .pv{display:block;flex:1;min-width:0;border-bottom:1.5px solid var(--ink);font-size:15px;font-weight:400;padding:0 2px 1px}
   #cap+.pv{flex:0 0 auto;min-width:40px;font-weight:700}
-  .pip.spent{background:transparent}
+  .pip.held{background:transparent}
+  .pluckn,.hint.scr,#pluckReset{display:none!important}
+  .hint.prt{display:inline}
   table.t th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table.roster tr.bad td{background:none}
   table.roster tr.none{display:none}
@@ -357,6 +388,8 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
 </head>
 <body>
 <div class="page">
+<nav class="tabs" id="tabs" aria-label="Your patrols"></nav>
+<div class="tabline"><span id="tabmsg" aria-live="polite"></span><span class="tabacts"><button class="lnk" id="share">share link</button><span class="edit"> · <button class="lnk" id="dupPatrol">duplicate</button> · <button class="lnk" id="delPatrol">delete</button></span></span></div>
 <header>
   <div class="titlebar">
     <h1>Quar <span class="h1-sub">– Clash of Rhyfles</span></h1>
@@ -365,20 +398,19 @@ body.game .fill select:disabled{opacity:1;color:var(--ink)}
   </div>
   <div class="fill">
     <label>Commander <input id="commander" aria-label="Commander"></label>
-    <label>Patrol <input id="patrol" aria-label="Patrol name"></label>
+    <label>Patrol <input id="patrol" aria-label="Patrol name" placeholder="name your patrol"></label>
     <label class="f-fac">Faction <select id="faction"></select><span class="pv" data-for="faction"></span></label>
     <span class="ptsfill">Points <span id="total">0</span> /
       <select id="cap" aria-label="Points limit"><option>300</option><option>400</option><option>500</option><option>600</option></select><span class="pv" data-for="cap"></span></span>
     <label class="f-mis">Mission <input id="mission" aria-label="Mission"></label>
   </div>
   <div class="pluckrow">
-    <b>Pluck</b><span class="hint">start with 5, tick off as spent</span>
-    <span id="pluck"></span>
+    <b>Pluck <span id="pluckN" class="pluckn"></span></b><span class="hint scr">tap to spend or gain</span><span class="hint prt">start with 5, tick off as spent</span>
+    <span id="pluck"></span><button class="lnk" id="pluckReset" hidden>back to 5</button>
     <span class="actions">
-      <button class="themesw" id="theme" role="switch" aria-checked="false" aria-label="Light mode"><span class="track"></span><span id="themeLbl"><span class="ic">☾&#xFE0E;</span> <span class="tx">Dark mode</span></span></button>
+      <button class="themesw" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="track"></span><span id="themeLbl"><span class="ic">☾&#xFE0E;</span> <span class="tx">Dark mode</span></span></button>
       <button class="btn" id="rulesBtn" aria-expanded="false" aria-controls="rules">Rules</button>
-      <button class="btn" id="copy">Copy as text</button>
-      <button class="btn" id="clear">Clear</button>
+      <button class="btn" id="clear">Clear patrol</button>
       <button class="btn" id="mode" aria-pressed="false">Game mode</button>
       <button class="btn primary" id="print">Print roster</button>
       <label class="chk"><input type="checkbox" id="printAid"> with Player's Aid</label>
@@ -1134,14 +1166,32 @@ const EXAMPLES={
 const EXAMPLES_URL="https://rhyfler.com/example-patrols/";
 
 // ---------- State ----------
+// db = {patrols:[…], cur:id, printAid, printAbil, rules, game}; `state` is the patrol open now.
 const $=s=>document.querySelector(s);
-const STORE="rhyfles-builder-v1";
-let state={faction:"coftyr",cap:300,commander:"",patrol:"",mission:"",pluck:0,rosters:{}};
-try{Object.assign(state,JSON.parse(localStorage.getItem(STORE))||{});}catch(e){}
+const STORE="quar-patrols-v2", OLD_STORE="rhyfles-builder-v1";
+const CAPS=[300,400,500,600];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blankPatrol=(faction,o={})=>({id:uid(),faction,cap:300,commander:"",patrol:"",mission:"",pluck:5,units:[],updated:Date.now(),...o});
+let db=null;
+try{db=JSON.parse(localStorage.getItem(STORE));}catch(e){}
+if(!db||!Array.isArray(db.patrols)||!db.patrols.length){
+  // the old save held one roster per faction: each non-empty one becomes its own patrol (the old key is left alone)
+  let old={};try{old=JSON.parse(localStorage.getItem(OLD_STORE))||{};}catch(e){}
+  const cur=old.faction||"coftyr", cap=CAPS.includes(old.cap)?old.cap:300, commander=old.commander||"";
+  db={printAid:!!old.printAid,printAbil:!!old.printAbil,rules:!!old.rules,game:!!old.game,patrols:[]};
+  db.patrols.push(blankPatrol(cur,{cap,commander,patrol:old.patrol||"",mission:old.mission||"",units:old.rosters?.[cur]||[]}));
+  Object.entries(old.rosters||{}).forEach(([f,units])=>{if(f!==cur&&units?.length)db.patrols.push(blankPatrol(f,{cap,commander,units,updated:Date.now()-1}));});
+}
+let state=db.patrols.find(p=>p.id===db.cur)||db.patrols[0];
 const loSel={}; // loadout currently picked in each catalogue dropdown
-const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}};
-const fac=()=>FACTIONS.find(f=>f.id===state.faction)||FACTIONS[0];
-const roster=()=>(state.rosters[state.faction]||=[]);
+const save=()=>{db.cur=state.id;try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){}};
+const edited=()=>{state.updated=Date.now();render();};
+const facOf=p=>FACTIONS.find(f=>f.id===p.faction)||FACTIONS[0];
+const fac=()=>facOf(state);
+const roster=()=>state.units;
+const patrolName=p=>p.patrol.trim()||"Unnamed "+facOf(p).name;
+const isBlank=p=>!p.units.length&&!p.patrol.trim()&&!p.mission.trim();
+const withPatrol=(p,fn)=>{const s=state;state=p;try{return fn();}finally{state=s;}};
 const findUnit=(f,key)=>Object.values(f.cats).flat().find(x=>x.key===key);
 const profile=(unit,lo)=>unit.loadouts?{...unit,...unit.loadouts[lo||0],pts:unit.loadouts[lo||0].pts??unit.pts}:unit;
 const entries=()=>{const f=fac();return roster().map((e,i)=>{const unit=findUnit(f,e.key);return unit?{...e,i,unit,p:profile(unit,e.loadout)}:null;}).filter(Boolean);};
@@ -1210,7 +1260,7 @@ function renderCatalogue(chk){
   const openCats=JSON.parse(sessionStorageGet()||"null");
   const inPat={}; chk.es.forEach(e=>inPat[e.key]=(inPat[e.key]||0)+1);
   const inCls=k=>inPat[k]?' class="in"':"";
-  const badge=k=>inPat[k]?`<span class="inpat">✓ ${inPat[k]} in patrol</span>`:"";
+  const badge=k=>inPat[k]?`<span class="inpat">${inPat[k]} taken</span>`:"";
   $("#catalogue").innerHTML=Object.entries(f.cats).map(([cat,list],ci)=>{
     const open=openCats?openCats.includes(cat):ci<4;
     const rows=list.map(x=>{
@@ -1265,7 +1315,7 @@ function renderRoster(chk){
   const w=$("#warns");
   w.className="warns"+(chk.warns.length?"":" ok");
   w.style.display=chk.es.length?"":"none";
-  w.innerHTML=chk.warns.length?chk.warns.map(x=>`<li>${esc(x)}</li>`).join(""):`<li>✓ Patrol is legal</li>`;
+  w.innerHTML=chk.warns.length?chk.warns.map(x=>`<li>${esc(x)}</li>`).join(""):`<li>Legal for ${state.cap} points</li>`;
   const rows=chk.es.map((e,n)=>{const p=e.p;
     const name=`<td class="k-name"><div class="nm">${esc(e.unit.name)}</div>${e.unit.dis?`<div class="dis">Dismounted: ${esc(e.unit.dis)}</div>`:""}</td>`;
     const tools=`<td class="rowtools k-add"><button class="rbtn" data-dup="${e.i}" title="Add another" aria-label="Add another ${esc(e.unit.name)}">+</button> <button class="rbtn" data-del="${e.i}" title="Remove" aria-label="Remove ${esc(e.unit.name)}">×</button></td>`;
@@ -1309,13 +1359,17 @@ function matchWeapon(f,item){
 }
 
 function renderPluck(){
-  $("#pluck").innerHTML=Array.from({length:10},(_,i)=>`<button class="pip ${i<state.pluck?"spent":""}" data-pip="${i}" aria-label="Pluck ${i+1}${i<state.pluck?" (spent)":""}"></button>`).join("");
+  // filled circles are the Pluck in hand; every patrol starts a game with 5
+  const n=state.pluck;
+  $("#pluck").innerHTML=Array.from({length:10},(_,i)=>`<button class="pip ${i<n?"held":""}" data-pip="${i}" aria-label="Set Pluck to ${i===n-1?i:i+1}"></button>`).join("");
+  $("#pluckN").textContent=n; $("#pluckReset").hidden=n===5;
 }
 
 function render(){
   const chk=check();
   renderCatalogue(chk); renderRoster(chk); renderPluck();
   document.querySelectorAll(".pv").forEach(el=>{const s=$("#"+el.dataset.for);el.textContent=s.options[s.selectedIndex]?.text||"";});
+  renderTabs();
   $("#mbarTxt").innerHTML=chk.es.length?`<b>${chk.es.length}</b> ${chk.es.length===1?"unit":"units"} · <span class="${chk.total>state.cap?"over":""}"><b>${chk.total}</b> / ${state.cap} pts</span>${chk.warns.length?` · <span class="over">${chk.warns.length} ${chk.warns.length===1?"issue":"issues"}</span>`:""}`:"No units yet: tap <b>+</b> to add";
   save();
 }
@@ -1323,37 +1377,145 @@ function render(){
 // ---------- Events ----------
 const sel=$("#faction");
 sel.innerHTML=FACTIONS.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("");
-sel.value=state.faction;
-$("#commander").value=state.commander; $("#patrol").value=state.patrol; $("#mission").value=state.mission;
-sel.onchange=()=>{state.faction=sel.value;render();};
-$("#cap").onchange=e=>{state.cap=+e.target.value;render();};
-["commander","patrol","mission"].forEach(id=>$("#"+id).oninput=e=>{state[id]=e.target.value;save();});
-$("#clear").onclick=()=>{if(roster().length&&confirm(`Clear the ${fac().name} patrol?`)){state.rosters[state.faction]=[];state.pluck=0;render();}};
+const fillFields=()=>{sel.value=state.faction;["commander","patrol","mission"].forEach(id=>$("#"+id).value=state[id]);};
+fillFields();
+// picking a faction opens your latest patrol for it; a fresh one starts only when there isn't one
+sel.onchange=()=>{
+  const f=FACTIONS.find(x=>x.id===sel.value);
+  const latest=db.patrols.filter(p=>p.faction===f.id).sort((a,b)=>b.updated-a.updated)[0];
+  if(latest){openPatrol(latest);
+    note(`Back to <b>${esc(patrolName(latest))}</b>`,"start a new one",()=>newPatrol(f.id));return;}
+  if(!state.units.length){state.faction=f.id;edited();return;}
+  newPatrol(f.id);
+};
+$("#cap").onchange=e=>{state.cap=+e.target.value;edited();};
+["commander","patrol","mission"].forEach(id=>$("#"+id).oninput=e=>{state[id]=e.target.value;state.updated=Date.now();save();if(id==="patrol")renderTabs();});
+$("#clear").onclick=()=>{
+  if(!roster().length) return;
+  const p=state, units=p.units, pluck=p.pluck;
+  p.units=[]; p.pluck=5; edited();
+  note(`<b>${esc(patrolName(p))}</b> cleared`,"undo",()=>{p.units=units;p.pluck=pluck;state===p?edited():openPatrol(p);});
+};
+
+// ---------- Saved patrols ----------
+function openPatrol(p){
+  if(p===state) return;
+  // an untouched patrol isn't worth keeping once you move off it
+  if(isBlank(state)) db.patrols=db.patrols.filter(x=>x!==state);
+  state=p; fillFields(); note(""); render();
+  $("#tabs [aria-current=true]")?.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function newPatrol(faction,o={}){
+  const p=blankPatrol(faction,{cap:state.cap,commander:state.commander,...o});
+  db.patrols.push(p); openPatrol(p); return p;
+}
+function delPatrol(p){
+  const i=db.patrols.indexOf(p);
+  db.patrols.splice(i,1);
+  openPatrol(db.patrols[Math.min(i,db.patrols.length-1)]||newPatrol(p.faction,{commander:p.commander}));
+  note(`<b>${esc(patrolName(p))}</b> deleted`,"undo",()=>{db.patrols.splice(Math.min(i,db.patrols.length),0,p);openPatrol(p);});
+}
+// tabs stay in the order the patrols were made, so they don't jump about
+function renderTabs(){
+  $("#tabs").innerHTML=db.patrols.map(p=>{const c=withPatrol(p,check);
+    return `<button class="tab${p.patrol.trim()?"":" unnamed"}" data-tab="${p.id}" aria-current="${p===state}" title="${esc(`${facOf(p).name} · ${c.total} / ${p.cap} pts`)}"><span>${esc(patrolName(p))}</span></button>`;}).join("")
+    +`<button class="tab new" id="newPatrol" title="New patrol" aria-label="New patrol">+</button>`;
+}
+$("#tabs").onclick=e=>{
+  if(e.target.closest("#newPatrol")){if(!isBlank(state))newPatrol(state.faction);$("#patrol").focus();return;}
+  const t=e.target.closest("[data-tab]"); if(t) openPatrol(db.patrols.find(p=>p.id===t.dataset.tab));
+};
+$("#dupPatrol").onclick=()=>newPatrol(state.faction,{...structuredClone(state),id:uid(),pluck:5,patrol:patrolName(state)+" (copy)",updated:Date.now()});
+$("#delPatrol").onclick=()=>delPatrol(state);
+
+// a line of italic text under the tabs instead of pop-ups; an action link (undo…) can follow it
+let noteT;
+function note(html,act,fn){
+  const m=$("#tabmsg"); clearTimeout(noteT);
+  m.innerHTML=html+(act?` · <button class="lnk">${esc(act)}</button>`:"");
+  if(act) m.querySelector(".lnk").onclick=()=>{m.innerHTML="";fn();};
+  if(html) noteT=setTimeout(()=>m.innerHTML="",act?12000:6000);
+}
+
+// ---------- Share links ----------
+// #p=<v><base64url>: v=1 is deflate-compressed JSON, v=0 plain JSON (browsers without CompressionStream).
+// Units are run-length coded as [key,count] or [key,count,loadout].
+const b64u={enc:b=>btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),
+  dec:s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))};
+const pipe=(bytes,T)=>new Response(new Blob([bytes]).stream().pipeThrough(new T("deflate-raw"))).arrayBuffer().then(b=>new Uint8Array(b));
+async function shareLink(p){
+  const u=[];
+  p.units.forEach(e=>{const l=u[u.length-1],lo=e.loadout||0;
+    if(l&&l[0]===e.key&&(l[2]||0)===lo)l[1]++;else u.push(lo?[e.key,1,lo]:[e.key,1]);});
+  const d={f:p.faction,c:p.cap,n:p.patrol.trim()||undefined,m:p.commander.trim()||undefined,s:p.mission.trim()||undefined,u};
+  let bytes=new TextEncoder().encode(JSON.stringify(d)),v="0";
+  if(window.CompressionStream){bytes=await pipe(bytes,CompressionStream);v="1";}
+  return location.href.split("#")[0]+"#p="+v+b64u.enc(bytes);
+}
+async function readLink(v,s){
+  let bytes=b64u.dec(s);
+  if(v==="1") bytes=await pipe(bytes,DecompressionStream);
+  const d=JSON.parse(new TextDecoder().decode(bytes));
+  const f=FACTIONS.find(x=>x.id===d.f); if(!f) return null;
+  const str=x=>String(x??"").slice(0,80), units=[];
+  (Array.isArray(d.u)?d.u:[]).forEach(([key,n,lo])=>{const u=findUnit(f,String(key));if(!u)return;
+    lo=u.loadouts&&lo>0&&lo<u.loadouts.length?lo|0:0;
+    for(let i=0;i<Math.min(+n||1,30)&&units.length<80;i++)units.push({key:u.key,loadout:lo});});
+  return blankPatrol(f.id,{cap:CAPS.includes(+d.c)?+d.c:300,patrol:str(d.n),commander:str(d.m),mission:str(d.s),units});
+}
+const flash=(b,t)=>{b.dataset.t??=b.textContent;b.textContent=t;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent=b.dataset.t,1600);};
+async function sharePatrol(p,btn){
+  // a link to "Unnamed Fidwog" is no use to whoever gets it
+  if(!p.patrol.trim()){note("Name the patrol first, then share it.");$("#patrol").focus();return;}
+  const url=await shareLink(p), c=withPatrol(p,check), title=patrolName(p);
+  // phones get the share sheet; desktops copy the link
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){
+    try{await navigator.share({title,text:`${title}: ${facOf(p).name}, ${c.total} pts`,url});}catch(e){}
+    return;}
+  try{await navigator.clipboard.writeText(url);flash(btn,"link copied");}
+  catch(e){prompt("Copy this link:",url);}
+}
+$("#share").onclick=e=>sharePatrol(state,e.currentTarget);
+const sameUnits=(a,b)=>JSON.stringify(a.units.map(u=>[u.key,u.loadout||0]))===JSON.stringify(b.units.map(u=>[u.key,u.loadout||0]));
+async function openLink(){
+  const m=location.hash.match(/^#p=([01])([\w-]+)$/); if(!m) return;
+  history.replaceState(null,"",location.href.split("#")[0]);
+  let p=null; try{p=await readLink(m[1],m[2]);}catch(e){}
+  if(!p){note("That link's broken. Ask for it again.");return;}
+  const have=db.patrols.find(x=>x.faction===p.faction&&x.cap===p.cap&&x.patrol===p.patrol&&sameUnits(x,p));
+  if(have){openPatrol(have);note(`You already have <b>${esc(patrolName(have))}</b>`);return;}
+  const prev=state;
+  db.patrols.push(p); openPatrol(p);
+  note(`<b>${esc(patrolName(p))}</b> added from a link`,"undo",()=>{
+    db.patrols=db.patrols.filter(x=>x!==p);
+    if(!db.patrols.includes(prev)) db.patrols.push(prev);
+    openPatrol(prev);});
+}
+addEventListener("hashchange",openLink);
+
 $("#mbarGo").onclick=()=>$("#ptsRef").closest("section").scrollIntoView({behavior:"smooth"});
 $("#print").onclick=()=>{render();print();};
 const printAid=$("#printAid");
 const syncPrintAid=()=>document.body.classList.toggle("print-aid",printAid.checked);
-printAid.checked=!!state.printAid; syncPrintAid();
-printAid.onchange=()=>{state.printAid=printAid.checked;syncPrintAid();save();};
+printAid.checked=!!db.printAid; syncPrintAid();
+printAid.onchange=()=>{db.printAid=printAid.checked;syncPrintAid();save();};
 const printAbil=$("#printAbil");
 const syncPrintAbil=()=>document.body.classList.toggle("print-abil",printAbil.checked);
-printAbil.checked=!!state.printAbil; syncPrintAbil();
-printAbil.onchange=()=>{state.printAbil=printAbil.checked;syncPrintAbil();save();};
+printAbil.checked=!!db.printAbil; syncPrintAbil();
+printAbil.onchange=()=>{db.printAbil=printAbil.checked;syncPrintAbil();save();};
 const modeBtn=$("#mode");
 function applyMode(){
-  document.body.classList.toggle("game",!!state.game);
-  modeBtn.textContent=state.game?"Edit patrol":"Game mode";
-  modeBtn.setAttribute("aria-pressed",!!state.game);
-  ["commander","patrol","mission"].forEach(id=>$("#"+id).readOnly=!!state.game);
-  $("#faction").disabled=$("#cap").disabled=!!state.game;
+  document.body.classList.toggle("game",!!db.game);
+  modeBtn.textContent=db.game?"Edit patrol":"Game mode";
+  modeBtn.setAttribute("aria-pressed",!!db.game);
+  ["commander","patrol","mission"].forEach(id=>$("#"+id).readOnly=!!db.game);
+  $("#faction").disabled=$("#cap").disabled=!!db.game;
 }
-modeBtn.onclick=()=>{state.game=!state.game;applyMode();render();scrollTo(0,0);};
+modeBtn.onclick=()=>{db.game=!db.game;applyMode();render();scrollTo(0,0);};
 applyMode();
 const themeSw=$("#theme");
-// the label names the mode you're in now; the switch is "on" in light mode
-const syncTheme=()=>{const light=document.documentElement.dataset.theme==="light";
-  themeSw.setAttribute("aria-checked",light);
-  $("#themeLbl .ic").textContent=light?"☀\uFE0E":"☾\uFE0E";$("#themeLbl .tx").textContent=light?"Light mode":"Dark mode";};
+// a plain "Dark mode" switch: off on every visit, on while this tab is dark
+const syncTheme=()=>themeSw.setAttribute("aria-checked",document.documentElement.dataset.theme==="dark");
 themeSw.onclick=()=>{
   const t=document.documentElement.dataset.theme==="light"?"dark":"light";
   document.documentElement.dataset.theme=t;
@@ -1361,32 +1523,27 @@ themeSw.onclick=()=>{
   syncTheme();
 };
 syncTheme();
-$("#copy").onclick=async()=>{
-  const chk=check();
-  const lines=[`${state.patrol||"Patrol"} (${fac().name}): ${chk.total}/${state.cap} pts`,...chk.es.map(e=>{
-    const p=e.p;return e.unit.kind==="v"?`- ${e.unit.name} [${p.pts}]: ${e.unit.sum}`:`- ${e.unit.name} [${p.pts}]: Sk ${p.sk} T ${p.t} Mt ${p.mt} MA ${p.ma}; ${p.eq}${p.ab?"; "+p.ab:""}`;}),
-    ...chk.warns.map(w=>"! "+w)];
-  try{await navigator.clipboard.writeText(lines.join("\n"));$("#copy").textContent="Copied ✓";}catch(e){$("#copy").textContent="Copy failed";}
-  setTimeout(()=>$("#copy").textContent="Copy as text",1500);
-};
 document.addEventListener("change",e=>{
   if(e.target.matches("select[data-lo]")){loSel[e.target.dataset.lo]=+e.target.value;render();}
 });
 document.addEventListener("click",e=>{
   const x=e.target.closest("[data-example]");
   if(x){const ex=EXAMPLES[x.dataset.example];
-    if(roster().length&&!confirm(`Replace your ${fac().name} patrol with the ${ex.name}?`))return;
-    state.rosters[state.faction]=ex.units.flatMap(([key,n])=>Array.from({length:n},()=>({key,loadout:0})));
-    state.patrol=ex.name; $("#patrol").value=ex.name; render(); return;}
+    const units=ex.units.flatMap(([key,n])=>Array.from({length:n},()=>({key,loadout:0})));
+    // never overwrite a patrol you've built: the example arrives as a new one
+    if(roster().length) newPatrol(state.faction,{patrol:ex.name,units});
+    else{state.units=units;state.patrol=ex.name;$("#patrol").value=ex.name;edited();}
+    return;}
   const a=e.target.closest("[data-add]");
   if(a){const k=a.dataset.add;const s=document.querySelector(`select[data-lo="${k}"]`);
-    roster().push({key:k,loadout:s?+s.value:0});render();
+    roster().push({key:k,loadout:s?+s.value:0});edited();
     document.querySelector(`[data-add="${k}"]`)?.classList.add("just");
     const bar=$("#mbar");bar.classList.remove("pulse");void bar.offsetWidth;bar.classList.add("pulse");return;}
-  const d=e.target.closest("[data-del]"); if(d){roster().splice(+d.dataset.del,1);render();return;}
-  const u=e.target.closest("[data-dup]"); if(u){const r=roster();r.splice(+u.dataset.dup+1,0,{...r[+u.dataset.dup]});render();return;}
-  // clicking a Pluck circle ticks off up to it; clicking the last spent one un-ticks it
-  const p=e.target.closest("[data-pip]"); if(p){const i=+p.dataset.pip;state.pluck=state.pluck===i+1?i:i+1;renderPluck();save();}
+  const d=e.target.closest("[data-del]"); if(d){roster().splice(+d.dataset.del,1);edited();return;}
+  const u=e.target.closest("[data-dup]"); if(u){const r=roster();r.splice(+u.dataset.dup+1,0,{...r[+u.dataset.dup]});edited();return;}
+  // tapping a circle sets Pluck to it; tapping the last filled one spends one
+  const p=e.target.closest("[data-pip]"); if(p){const i=+p.dataset.pip;state.pluck=state.pluck===i+1?i:i+1;state.updated=Date.now();renderPluck();save();return;}
+  if(e.target.closest("#pluckReset")){state.pluck=5;state.updated=Date.now();renderPluck();save();}
 });
 document.addEventListener("toggle",e=>{
   if(!e.target.matches||!e.target.matches("details.cat"))return;
@@ -1441,7 +1598,7 @@ function filterRules(q){
   $("#rulesNone").hidden=!q||any;
 }
 function setRules(open){
-  state.rules=open; save();
+  db.rules=open; save();
   document.body.classList.toggle("rules-open",open);
   $("#rules").hidden=!open; $("#rulesBtn").setAttribute("aria-expanded",open);
 }
@@ -1451,11 +1608,11 @@ function openRules(q){
   $("#rules").scrollTop=0;
 }
 buildRules();
-setRules(!!state.rules);
-$("#rulesBtn").onclick=()=>state.rules?setRules(false):openRules();
+setRules(!!db.rules);
+$("#rulesBtn").onclick=()=>db.rules?setRules(false):openRules();
 $("#rulesClose").onclick=()=>setRules(false);
 $("#rulesSearch").oninput=e=>filterRules(e.target.value);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.rules)setRules(false);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&db.rules)setRules(false);});
 // tapping an ability or trait opens the rules panel searched to it (hover still shows the tooltip)
 document.addEventListener("click",e=>{
   const a=e.target.closest(".ab[data-tip]"); if(!a||e.target.closest("#rules")) return;
@@ -1475,6 +1632,7 @@ document.addEventListener("focusin",e=>{const el=e.target.closest(".ab");if(el)s
 document.addEventListener("focusout",()=>tip.style.display="none");
 
 render();
+openLink();
 </script>
 </body>
 </html>

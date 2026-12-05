@@ -26,11 +26,11 @@ Pick a faction, add your rhyflers, and it keeps track of points and Force Allowa
 - Warns you when something's off: over points, over Force Allowance, or breaking one of the faction footnotes (officers unlocking extra cavalry, the Toulmore Dragoon cap, Retinue slots and so on)
 - Works out each weapon's range bands in inches with the to-hit penalty, so you're not doing maths mid-game
 - Prints a roster, with the two Player's Aid pages after it if you want them
-- Has a game mode that hides everything except your sheet, with a Pluck tracker you can tick off
+- Has a game mode that hides everything except your sheet, with a Pluck tracker that starts you on 5
 - Has a rules panel with the quick reference and every special ability and trait in it. You can search it, or tap an ability on your sheet to jump straight to it.
-- Dark or light, and it works on phones
+- Light or dark, and it works on phones
 
-Your patrols are saved in your browser, so they're still there next time.
+Keep as many patrols as you like. Each one gets its own tab along the top, and they're saved in your browser so they're still there next time. To send one to a friend or move it to your phone, use **share link**. Whoever opens the link gets their own copy.
 
 ![Game mode with the rules panel open](screenshots/game-mode.png)
 
