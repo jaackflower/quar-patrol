@@ -6,12 +6,12 @@
 
 A patrol builder for Quar, using the Clash of Rhyfles rules.
 
-[![Open the builder](https://img.shields.io/badge/open-quarpatrol.com-a6e3a1?style=for-the-badge&labelColor=1e1e2e)](https://quarpatrol.com)
+[![Open the builder](https://img.shields.io/badge/open-quarpatrol.com-5b6b3f?style=for-the-badge&labelColor=3a4a7c)](https://quarpatrol.com)
 
-![Factions](https://img.shields.io/badge/factions-12-b4befe?labelColor=1e1e2e)
-![Profiles](https://img.shields.io/badge/profiles-10%2F26-b4befe?labelColor=1e1e2e)
-![No install](https://img.shields.io/badge/install-none-b4befe?labelColor=1e1e2e)
-![Works on phones](https://img.shields.io/badge/mobile-friendly-b4befe?labelColor=1e1e2e)
+![Factions](https://img.shields.io/badge/factions-12-eef0f6?labelColor=3a4a7c)
+![Profiles](https://img.shields.io/badge/profiles-10%2F26-eef0f6?labelColor=3a4a7c)
+![No install](https://img.shields.io/badge/install-none-eef0f6?labelColor=3a4a7c)
+![Works on phones](https://img.shields.io/badge/mobile-friendly-eef0f6?labelColor=3a4a7c)
 
 <img src="screenshots/builder.png" alt="The builder" width="900">
 
