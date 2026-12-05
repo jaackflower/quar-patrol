@@ -491,7 +491,7 @@ body.game .tabacts .edit{display:none}
 <div class="sec-h"><h2>Pluck</h2><span class="ref">p. 8</span></div>
 <p>Start with <b>5</b>. About 1 per Activation.</p>
 <p><b>Spend:</b> +1 to a Skill check or Might roll &middot; move 1" free &middot; Charge, Group Move, Fire and Advance, Snapshot &middot; round up.</p>
-<p><b>Gain:</b> +1 enemy OOA &middot; +1 Steady &middot; +1 Tend Wounded 4&ndash;6 &middot; +3 to 5 Regroup.</p>
+<p><b>Gain:</b> 1 for each enemy you put OOA &middot; 1 for Steady &middot; 1 for Tend Wounded on 4&ndash;6 &middot; 3 to 5 for Regroup.</p>
 
 
 </div>
@@ -509,15 +509,15 @@ body.game .tabacts .edit{display:none}
 <tr><td><span class="ref">&#9733;</span> <b>Supporting Fire</b></td><td>Each rhyfler with the Support ability within 4" of the firer spends 1 Pluck to give the firer +2 Skill.</td></tr>
 <tr><td><span class="ref">&#9733;</span> <b>Throw Grenade</b></td><td>Prime Explosive first (a separate Activation), then throw up to 10". Roll on the grenade chart (p.22).</td></tr>
 <tr><td><span class="ref">&#9733;</span> <b>Melee Attack</b></td><td>Skill check vs an Engaged enemy. See back of this sheet.</td></tr>
-<tr><td><span class="ref">&#9733;</span> <b>Charge</b></td><td>+1 Pluck. Move 2&times; MA, then Melee if in contact.</td></tr>
-<tr><td><span class="ref">&#9733;</span> <b>Powerful Blow</b></td><td>+1 Pluck. +1 Skill and +1 Might.</td></tr>
+<tr><td><span class="ref">&#9733;</span> <b>Charge</b></td><td>Costs 1 Pluck. Move 2&times; MA, then Melee if in contact.</td></tr>
+<tr><td><span class="ref">&#9733;</span> <b>Powerful Blow</b></td><td>Costs 1 Pluck. +1 Skill and +1 Might.</td></tr>
 <tr><td><span class="ref">&#9733;</span> <b>Overwatch</b></td><td>Stay on Overwatch until you act again.</td></tr>
 <tr><td><b>Prepare Weapon</b></td><td>Gets a special weapon ready to use. Check its entry in Equipment Traits (pp.32&ndash;35).</td></tr>
 <tr><td><b>Prime Explosive</b></td><td>Arms an explosive. If you drop it while Primed, it blows up on you.</td></tr>
-<tr><td><b>Fire and Advance</b></td><td>+1 Pluck. Your Leader's group lays covering fire and Sprints to cover.</td></tr>
-<tr><td><b>Group Movement</b></td><td>+1 Pluck. Your Leader's group all Move or Sprint together.</td></tr>
+<tr><td><b>Fire and Advance</b></td><td>Costs 1 Pluck. Your Leader's group lays covering fire and Sprints to cover.</td></tr>
+<tr><td><b>Group Movement</b></td><td>Costs 1 Pluck. Your Leader's group all Move or Sprint together.</td></tr>
 <tr><td><b>Regroup</b></td><td>Uses the whole card. Reveal it and gain Pluck equal to its Activation value.</td></tr>
-<tr><td><b>Steady</b></td><td>+1 Pluck for the next Task.</td></tr>
+<tr><td><b>Steady</b></td><td>Gain 1 Pluck, ready for a later Task.</td></tr>
 <tr><td><b>Recover</b></td><td>Remove Gobsmacked. May stand.</td></tr>
 <tr><td><b>Tend Wounded</b></td><td>Move 1" to an OOA friend, then roll on the Tend Wounded chart (p.25).</td></tr>
 </table></div>
@@ -616,12 +616,12 @@ const ABIL = {
   "Pykpyk":"X squirrel tokens: spend one to reveal the Activation card, reroll a Skill Check, or Tend Wounded.",
   "Killing Strike":"May take -2 to the melee Skill Check for +2 Might.",
   "Infiltrate":"May start off the table and enter with the Infiltrate Task (roll on the Infiltrate chart). No Snapshot/Overwatch reactions.",
-  "Dead-eye":"May perform Aimed Shot (+1 Pluck): ignore Range Band penalties.",
-  "Dead-Eye":"May perform Aimed Shot (+1 Pluck): ignore Range Band penalties.",
+  "Dead-eye":"May perform Aimed Shot (costs 1 Pluck): ignore Range Band penalties.",
+  "Dead-Eye":"May perform Aimed Shot (costs 1 Pluck): ignore Range Band penalties.",
   "Blunt Round":"Prepare Weapon to load anti-tractor rounds: 1d6+2 Might vs tractors.",
   "Blunt Rounds":"Prepare Weapon to load anti-tractor rounds: 1d6+2 Might vs tractors.",
   "Spotter":"Assigned to a matching specialist; it may re-roll its highest die on a Combat Task check (uses the Spotter's Combat Task).",
-  "Scout":"Scout (X/Y): Group Move as a Leader, ignoring difficult terrain. Scouting Party: pre-battle move with X rhyflers within Y\" (1 Pluck).",
+  "Scout":"Scout (X/Y): Group Move as a Leader, ignoring difficult terrain. Scouting Party: pre-battle move with X rhyflers within Y\" (costs 1 Pluck).",
   "Skirmisher":"No difficult-terrain penalty; always counts -1 Obscuring Cover against ranged attacks.",
   "Wallop":"Powerful Blow without spending Pluck.",
   "Trench Armor":"Halves Fragmentation grenade Might; always passes Take Cover against Blasts.",
@@ -645,7 +645,7 @@ const ABIL = {
   "Communications":"Spend 1 Pluck after the opponent draws to reveal the Activation card's value.",
   "Resilient":"May Tend Wounded on itself.",
   "Trapper":"Places 5 trap markers (2 decoys + Alarm/Snap/Tractor traps) at least 6\" apart.",
-  "Pole-arm":"May Engage enemies within 2\". Enemies must be within 1\" to melee it (1 Pluck or a Standard Move to close).",
+  "Pole-arm":"May Engage enemies within 2\". Enemies must be within 1\" to melee it (spend 1 Pluck or a Standard Move to close).",
   "Cadier":"Mounted on a cadier: Thunderous Hooves (charged targets may Skedaddle) and Skittish (Rattled = no Charge).",
   "Rattleped":"Mounted on a rattleped; uses the Rattleped Damage Chart.",
   "Bicycle":"+2 MA moving in a straight line; cannot cross Difficult Terrain.",
