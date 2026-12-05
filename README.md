@@ -13,7 +13,7 @@ A patrol builder for Quar, using the Clash of Rhyfles rules.
 ![No install](https://img.shields.io/badge/install-none-eef0f6?labelColor=3a4a7c)
 ![Works on phones](https://img.shields.io/badge/mobile-friendly-eef0f6?labelColor=3a4a7c)
 
-<img src="screenshots/builder.png" alt="The builder" width="900">
+<img src="screenshots/patrol-builder.png" alt="The builder" width="900">
 
 </div>
 
@@ -32,7 +32,7 @@ Pick a faction, add your rhyflers, and it keeps track of points and Force Allowa
 
 Keep as many patrols as you like. Each one gets its own tab along the top, and they're saved in your browser so they're still there next time. To send one to a friend or move it to your phone, use **share link**. Whoever opens the link gets their own copy.
 
-![Game mode with the rules panel open](screenshots/game-mode.png)
+![Game mode with the rules panel open](screenshots/game-mode-rules.png)
 
 ## Factions
 
