@@ -25,7 +25,7 @@ Pick a faction, add your rhyflers, and it keeps track of points and Force Allowa
 - One-click starter patrols for Coftyrans, Creevin, Crusaders, Fidwog and Western Arnyara, taken from the [example patrols on rhyfler.com](https://rhyfler.com/example-patrols/)
 - Warns you when something's off: over points, over Force Allowance, or breaking one of the faction footnotes (officers unlocking extra cavalry, the Toulmore Dragoon cap, Retinue slots and so on)
 - Works out each weapon's range bands in inches with the to-hit penalty, so you're not doing maths mid-game
-- Prints a roster, with the two Player's Aid pages after it if you want them
+- Prints your roster as a landscape sheet, then your weapons, abilities and abbreviations on portrait pages, with the two Player's Aid pages after them if you want them
 - Has a game mode that hides everything except your sheet, with a Pluck tracker that starts you on 5
 - Has a rules panel with the quick reference and every special ability and trait in it. You can search it, or tap an ability on your sheet to jump straight to it.
 - Light or dark, and it works on phones
