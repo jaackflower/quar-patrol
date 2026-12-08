@@ -133,7 +133,7 @@ table.t .nm{font-weight:700}
 /* Example patrol strip under the faction title */
 .example{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:0 0 14px;padding:7px 10px;border:1px solid var(--row);border-left:3px solid var(--olive);font-size:14px}
 .example[hidden]{display:none}
-.example a,footer a,.rules-head a{color:var(--navy)}
+.example a,footer a,.ref a{color:var(--navy)}
 .example .btn{font-size:14px;padding:1px 10px}
 
 /* Catalogue */
@@ -604,7 +604,7 @@ body.game .tabacts .edit{display:none}
 </section>
 <footer>
   <span class="sc">Quar · Clash of Rhyfles</span>
-  <span class="look"><b>Look up in the rules:</b> Profiles from <i>Faction Profiles 10/26</i> · Special Abilities pp.26–31 · Equipment Traits pp.32–35 · <a href="https://www.rhyfler.com/files/FreeCoreRules.pdf" target="_blank" rel="noopener">Free Core Rules (PDF)</a></span>
+  <span class="look"><b>Look up in the rules:</b> Profiles from <a href="https://www.rhyfler.com/files/CoRProfiles1026.pdf" target="_blank" rel="noopener"><i>Faction Profiles 10/26</i></a> · Special Abilities pp.26–31 · Equipment Traits pp.32–35 · <a href="https://www.rhyfler.com/files/FreeCoreRules.pdf" target="_blank" rel="noopener">Free Core Rules (PDF)</a></span>
 </footer>
 </div>
 <div id="tip"></div>
@@ -1258,7 +1258,7 @@ const vNotes=(x,v)=>[v.type,...v.extra,x.note].filter(Boolean).map(n=>`<div clas
 function renderCatalogue(chk){
   const f=fac();
   $("#facTitle").textContent=f.name;
-  $("#facRef").textContent=`Profiles p.${f.page} · FA = Force Allowance`;
+  $("#facRef").innerHTML=`<a href="https://www.rhyfler.com/files/CoRProfiles1026.pdf" target="_blank" rel="noopener">Profiles</a> p.${f.page} · FA = Force Allowance`;
   const ex=EXAMPLES[f.id], exEl=$("#example");
   exEl.hidden=!ex;
   if(ex){
