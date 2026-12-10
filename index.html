@@ -107,6 +107,7 @@ button,select,input{font:inherit;color:inherit}
 .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1.5px solid var(--navy);background:var(--paper);color:var(--navy);font-weight:700;font-variant:small-caps;letter-spacing:.06em;font-size:15px;padding:2px 12px;cursor:pointer}
 .btn:hover{background:var(--hover)}
+a.btn{display:inline-block;text-decoration:none}
 .btn.primary{background:var(--btn-fill);border-color:var(--btn-fill);color:var(--btn-ink)}
 .btn.primary:hover{filter:brightness(1.2)}
 
@@ -416,6 +417,7 @@ body.game .tabacts .edit{display:none}
     <span class="actions">
       <button class="themesw" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="track"></span><span id="themeLbl"><span class="ic">☾&#xFE0E;</span> <span class="tx">Dark mode</span></span></button>
       <button class="btn" id="rulesBtn" aria-expanded="false" aria-controls="rules">Rules</button>
+      <a class="btn" href="trainer.html">Trainer</a>
       <button class="btn" id="clear">Clear patrol</button>
       <button class="btn" id="mode" aria-pressed="false">Game mode</button>
       <button class="btn primary" id="print">Print roster</button>

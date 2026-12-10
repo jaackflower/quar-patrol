@@ -28,6 +28,7 @@ Pick a faction, add your rhyflers, and it keeps track of points and Force Allowa
 - Prints your roster as a landscape sheet, then your weapons, abilities and abbreviations on portrait pages, with the two Player's Aid pages after them if you want them
 - Has a game mode that hides everything except your sheet, with a Pluck tracker that starts you on 5
 - Has a rules panel with the quick reference and every special ability and trait in it. You can search it, or tap an ability on your sheet to jump straight to it.
+- Has a [trainer](https://quarpatrol.com/trainer.html) for learning the rules: a short briefing, then a skirmish against the computer, turn by turn, with a note on each rule the first time it comes up
 - Light or dark, and it works on phones
 
 Keep as many patrols as you like. Each one gets its own tab along the top, and they're saved in your browser so they're still there next time. To send one to a friend or move it to your phone, use **share link**. Whoever opens the link gets their own copy.
@@ -46,7 +47,7 @@ A couple of things, like weapon crew Break and vehicle Activation, are only expl
 
 ## Running it yourself
 
-It's one HTML file. Download the repo and open `index.html`.
+It's one HTML file. Download the repo and open `index.html`. The trainer is `trainer.html`, also one file.
 
 ## Credit
 

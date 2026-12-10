@@ -1,0 +1,1644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quar Trainer</title>
+<meta name="description" content="Learn Clash of Rhyfles for Quar: a short briefing on the rules, then a turn-by-turn skirmish against the computer with notes on every rule as it comes up.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+// Same as the roster: light on every visit, dark only for this tab
+try{document.documentElement.dataset.theme=sessionStorage.getItem("qp-theme")==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+/* Styled after the Clash of Rhyfles Player's Aid, like the roster */
+:root{
+  --navy:#3a4a7c; --olive:#5b6b3f; --ink:#1b1b1b; --note:#444;
+  --row:#c4c4c4; --paper:#fff; --warn:#8b2e1f; --hover:#eef0f6;
+  --th-fill:#3a4a7c; --th-ink:#fff; --rule:#3a4a7c; --btn-fill:#3a4a7c; --btn-ink:#fff; --body-wt:400;
+  --them:#8b2e1f; --mat:#fbfaf4; --grid:#e8e5d8; --woods:rgba(91,107,63,.16); --wall:#6f6b62;
+  --bldg:#e9ebf2; --smoke:rgba(110,110,120,.32); --down:#9a9a9a;
+  --body:"Crimson Pro","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --title:"IM Fell English","Palatino Linotype",Palatino,Georgia,serif;
+}
+/* Dark mode (the switch): Catppuccin Mocha */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#1e1e2e; --ink:#cdd6f4; --note:#a6adc8; --navy:#b4befe; --olive:#a6e3a1; --warn:#f38ba8;
+  --row:#45475a; --rule:#6c7086; --hover:#313244; --th-fill:#313244; --th-ink:#b4befe;
+  --btn-fill:#b4befe; --btn-ink:#11111b; --body-wt:500;
+  --them:#f38ba8; --mat:#181825; --grid:#2a2b3c; --woods:rgba(166,227,161,.12); --wall:#9399b2;
+  --bldg:#313244; --smoke:rgba(186,194,222,.22); --down:#6c7086;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--body-wt) 15px/1.45 var(--body)}
+button,select,input{font:inherit;color:inherit}
+.page{max-width:1400px;margin:0 auto;padding:24px 16px 0}
+a{color:var(--navy)}
+
+.titlebar{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px;border-bottom:1.5px solid var(--ink);padding-bottom:6px}
+.titlebar h1{margin:0;font:400 36px/1 var(--title);color:var(--olive)}
+.titlebar h1 .h1-sub{white-space:nowrap}
+.titlebar .sub{font-style:italic;font-size:18px}
+.titlebar .refs{margin-left:auto;display:flex;align-items:center;gap:14px;font-style:italic;font-size:14px}
+.themesw{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--navy);font-weight:700;font-style:normal;font-variant:small-caps;letter-spacing:.06em;font-size:15px;cursor:pointer;padding:2px 4px}
+.themesw .track{width:30px;height:16px;border:1.5px solid var(--navy);border-radius:8px;position:relative}
+.themesw .track::after{content:"";position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:var(--navy);transition:transform .15s}
+.themesw[aria-checked="true"] .track{background:var(--btn-fill);border-color:var(--btn-fill)}
+.themesw[aria-checked="true"] .track::after{transform:translateX(14px);background:var(--btn-ink)}
+
+.btn{border:1.5px solid var(--navy);background:var(--paper);color:var(--navy);font-weight:700;font-variant:small-caps;letter-spacing:.06em;font-size:15px;padding:2px 12px;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--btn-fill);border-color:var(--btn-fill);color:var(--btn-ink)}
+.btn.primary:hover{filter:brightness(1.2)}
+.btn:disabled{opacity:.45;cursor:default}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--navy);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.lnk:hover{text-decoration-style:solid}
+.note{font-size:14px;color:var(--note);font-style:italic}
+.p{color:var(--navy)} .a{color:var(--them)}
+
+/* Status line under the title, like the roster's fill-in lines */
+.bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin-top:12px;font-size:15px}
+.bar b{font-variant:small-caps;letter-spacing:.06em;font-weight:700}
+.bar .opts{margin-left:auto;display:flex;gap:14px;font-size:14px}
+.bar label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.pips{letter-spacing:1px}
+
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:26px;margin-top:14px;align-items:start}
+@media (max-width:980px){.tr{grid-template-columns:1fr}}
+.fieldwrap{min-width:0;position:sticky;top:8px}
+@media (max-width:980px){.fieldwrap{position:static}}
+#field{display:block;width:100%;max-width:min(100%,calc(100vh - 230px));height:auto;margin:0 auto;border:1.5px solid var(--ink);background:var(--mat);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#field.aim{cursor:crosshair}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;margin-top:6px;font-size:13px;color:var(--note)}
+.key i{display:inline-block;vertical-align:-1px;margin-right:4px}
+.k-p{width:11px;height:11px;border-radius:50%;background:var(--navy)}
+.k-a{width:11px;height:11px;border-radius:50%;background:var(--them)}
+.k-wall{width:16px;height:4px;background:var(--wall);vertical-align:2px!important}
+.k-fence{width:16px;height:0;border-top:3px dashed var(--wall);vertical-align:3px!important}
+.k-woods{width:14px;height:11px;background:var(--woods);border:1px dashed var(--olive)}
+.k-bldg{width:14px;height:11px;background:var(--bldg);border:1px solid var(--ink)}
+.k-well{width:12px;height:12px;border-radius:50%;border:1.5px dashed var(--olive)}
+
+/* Board */
+.gridl{stroke:var(--grid);stroke-width:.04}
+.zone{stroke:var(--row);stroke-width:.05;stroke-dasharray:.25 .2;fill:none}
+.woods{fill:var(--woods);stroke:var(--olive);stroke-width:.06;stroke-dasharray:.22 .14}
+.tree{fill:none;stroke:var(--olive);stroke-width:.05;opacity:.7}
+.wall{fill:var(--wall)}
+.fence{fill:none;stroke:var(--wall);stroke-width:.22;stroke-dasharray:.3 .18}
+.bldg{fill:var(--bldg);stroke:var(--ink);stroke-width:.07}
+.bldg-h{stroke:var(--row);stroke-width:.05}
+.well{fill:var(--paper);stroke:var(--olive);stroke-width:.08}
+.wellr{fill:none;stroke:var(--olive);stroke-width:.06;stroke-dasharray:.3 .2;opacity:.8}
+.tlabel{font:italic .5px var(--body);fill:var(--note)}
+.smoke{fill:var(--smoke);stroke:var(--note);stroke-width:.04;stroke-dasharray:.15 .12}
+.m{transition:transform .45s ease}
+.m .base{stroke:var(--paper);stroke-width:.06}
+.m.p .base{fill:var(--navy)} .m.a .base{fill:var(--them)}
+.m.down .base{fill:var(--down)}
+.m text{font:700 .52px var(--body);fill:var(--paper);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.m .badge{font:700 .38px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--mat);stroke-width:.12}
+.m .cross{stroke:var(--paper);stroke-width:.08}
+.m .pip{stroke:var(--navy);stroke-width:.04;fill:var(--mat)} .m .pip.used{fill:var(--navy)}
+.selring{fill:none;stroke:var(--olive);stroke-width:.09}
+.pickring{fill:none;stroke:var(--olive);stroke-width:.07;stroke-dasharray:.15 .1}
+.reach{fill:var(--hover);fill-opacity:.35;stroke:var(--navy);stroke-width:.05;stroke-dasharray:.2 .15}
+.band{fill:none;stroke:var(--navy);stroke-width:.04;stroke-dasharray:.12 .18;opacity:.7}
+.bandl{font:.42px var(--body);fill:var(--navy)}
+.path{stroke:var(--navy);stroke-width:.07;stroke-dasharray:.25 .12;fill:none}
+.path.bad{stroke:var(--warn)}
+.path.a{stroke:var(--them)}
+.ghost{fill:none;stroke:var(--navy);stroke-width:.06;stroke-dasharray:.12 .1}
+.ghost.a{stroke:var(--them)}
+.hitpt{fill:var(--warn);opacity:.85}
+.tip{font:600 .5px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--mat);stroke-width:.16}
+.blast{fill:var(--warn);fill-opacity:.12;stroke:var(--warn);stroke-width:.05}
+
+/* Side panel */
+.side{min-width:0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px}
+.sec-h h2{margin:0;font-size:18px;font-weight:700}
+.ref{color:var(--navy);font-weight:600;font-size:14px;text-align:right}
+.box{margin-bottom:16px}
+.ucard{border-left:3px solid var(--navy);padding:4px 10px;margin-bottom:10px}
+.ucard.a{border-left-color:var(--them)}
+.ucard .nm{font-weight:700;font-size:17px}
+.ucard .st{font-size:14px}
+.ucard .stat{font-size:14px;color:var(--note)}
+table.t{width:100%;border-collapse:collapse}
+table.t th{background:var(--th-fill);color:var(--th-ink);font-weight:700;font-size:15px;font-variant:small-caps;letter-spacing:.06em;padding:4px 8px;text-align:left}
+table.t td{padding:4px 8px;border-bottom:1px solid var(--row);vertical-align:top;font-size:14px}
+table.t td+td{border-left:1.5px solid var(--rule)}
+table.t td.c{text-align:center;white-space:nowrap}
+.tasks td:first-child{white-space:nowrap}
+.tasks button.lnk{font-weight:700;text-align:left}
+.tasks tr.off td{opacity:.5}
+.tasks tr.off button{cursor:default;text-decoration:none;color:var(--ink)}
+.tasks tr.on td:first-child{box-shadow:inset 3px 0 0 var(--olive)}
+.tasks .why{font-style:italic;color:var(--note)}
+.star{color:var(--navy);font-size:12px;margin-right:3px}
+.pg{color:var(--navy);font-size:12px;white-space:nowrap}
+.roll-h{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.mods{margin:6px 0;padding:0;list-style:none;font-size:14px}
+.mods li{display:flex;justify-content:space-between;border-bottom:1px solid var(--row);padding:2px 0}
+.mods li.tn{font-weight:700;border-bottom:0}
+.opts-row{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0;font-size:14px}
+.opts-row label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.instr{font-size:15px;margin:2px 0 6px}
+.roster{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:14px;margin-bottom:14px}
+.roster div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--row);padding:1px 0}
+.roster button{border:0;background:none;padding:0;cursor:pointer;font-weight:700;text-align:left}
+.roster .sts{font-style:italic;color:var(--note);text-align:right}
+.roster .gone{opacity:.55}
+
+/* Questions asked on the page, never pop-ups */
+#prompt:empty{display:none}
+#prompt{border:1.5px solid var(--navy);border-left-width:4px;padding:8px 12px;margin-bottom:14px;background:var(--paper)}
+#prompt .q{margin-bottom:6px}
+#prompt .choices{display:flex;flex-direction:column;gap:6px}
+#prompt .choices .btn{text-align:left;font-variant:normal;letter-spacing:0;font-size:15px;padding:4px 10px}
+#prompt .choices .btn small{font-weight:400;font-style:italic;display:block}
+
+/* Field notes */
+/* a fixed height, so the panel below never pushes it around */
+#log{list-style:none;margin:0 0 14px;padding:0;height:270px;overflow-y:auto;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);font-size:14px}
+@media (max-width:980px){#log{height:210px}}
+#log li{padding:3px 2px;border-bottom:1px solid var(--row)}
+#log li.hd{font-variant:small-caps;letter-spacing:.06em;font-weight:700;color:var(--navy);padding-top:8px;font-size:15px}
+#log li.coach{font-style:italic;color:var(--note);border-left:3px solid var(--olive);padding-left:8px}
+#log li.big{font-weight:700}
+/* Dice: drawn as real faces */
+.dice{white-space:nowrap}
+.die{width:1.2em;height:1.2em;vertical-align:-.25em;margin-right:2px}
+.die rect{fill:var(--paper);stroke:var(--ink);stroke-width:.22}
+.die circle{fill:var(--ink)}
+.die.big{width:40px;height:40px;margin-right:6px;animation:tumble .35s ease-out}
+.die.still{animation:none}
+@keyframes tumble{0%{transform:rotate(-25deg) scale(.7);opacity:.3}100%{transform:none;opacity:1}}
+/* each side's dice in its own colour */
+.die.p rect{fill:var(--navy);stroke:var(--navy)} .die.p circle{fill:var(--paper)}
+.die.a rect{fill:var(--them);stroke:var(--them)} .die.a circle{fill:var(--paper)}
+/* The dice tray: your latest roll on the left, theirs on the right */
+#tray{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px auto 0;max-width:min(100%,calc(100vh - 230px))}
+#tray .half{border:1.5px solid var(--row);border-top:4px solid var(--navy);padding:6px 10px 8px;min-height:118px;transition:border-color .2s}
+#tray .half.a{border-top-color:var(--them)}
+#tray .half.last{border-color:var(--navy);border-top-color:var(--navy);background:var(--hover)}
+#tray .half.a.last{border-color:var(--them)}
+#tray h3{margin:0 0 4px;font-size:15px;font-variant:small-caps;letter-spacing:.06em;font-weight:700}
+#tray .half.p h3{color:var(--navy)} #tray .half.a h3{color:var(--them)}
+#tray .tray-dice{display:flex;margin:2px 0 4px}
+#tray .on{font-size:14px;font-weight:700}
+#tray .need{font-size:13px;color:var(--note)}
+#tray .tray-res{font-weight:700;font-size:15px;margin-top:2px}
+#tray .tray-res.good{color:var(--olive)} #tray .tray-res.bad{color:var(--warn)}
+@media (max-width:600px){.die.big{width:32px;height:32px;margin-right:4px}#tray .half{padding:6px 8px}}
+.tnv{white-space:nowrap}
+
+/* Briefing */
+.brief h3{margin:0 0 6px;font-size:18px}
+.brief p{margin:0 0 8px}
+.brief ul{margin:0 0 8px;padding-left:18px}
+.brief .nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.brief .nav .cnt{margin-left:auto;font-size:14px;color:var(--note);font-style:italic}
+.odds{display:grid;grid-template-columns:repeat(9,1fr);text-align:center;font-size:13px;border-top:1.5px solid var(--navy);margin:6px 0 8px}
+.odds span{border-bottom:1px solid var(--row);padding:2px 0}
+.odds span.h{font-weight:700;color:var(--navy)}
+
+footer{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:36px 0 0;padding:6px 0 24px;border-top:1.5px solid var(--ink)}
+footer .sc{font-variant:small-caps;letter-spacing:.06em;font-size:15px;padding-left:12px;border-left:1.5px solid var(--ink);margin-top:-14px;padding-top:14px}
+footer .look{margin-left:auto;font-size:14px}
+@media (max-width:600px){
+  .page{padding-top:14px}
+  .titlebar h1{font-size:26px}
+  .titlebar .sub{font-size:15px}
+  .titlebar .refs{margin-left:0;width:100%;justify-content:space-between}
+  .themesw .tx{display:none}
+  .bar{gap:4px 14px;font-size:14px}
+  .bar .opts{margin-left:0}
+  footer .look{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <div class="titlebar">
+    <h1>Quar <span class="h1-sub">– Clash of Rhyfles</span></h1>
+    <span class="sub">Trainer</span>
+    <span class="refs"><a href="./">Patrol builder</a>
+      <button class="themesw" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="track"></span><span class="tx">Dark mode</span></button></span>
+  </div>
+  <div class="bar" id="bar"></div>
+</header>
+<div class="tr">
+  <section class="fieldwrap">
+    <svg id="field" viewBox="0 0 24 24" role="img" aria-label="The battlefield, 24 by 24 inches"></svg>
+    <div class="key"><span><i class="k-p"></i>Your Coftyrans</span><span><i class="k-a"></i>Crusaders</span><span><i class="k-wall"></i>stone wall −2</span><span><i class="k-fence"></i>fence −1</span><span><i class="k-woods"></i>woods −1, half speed</span><span><i class="k-bldg"></i>barn, blocks sight</span><span><i class="k-well"></i>the well, 3″</span></div>
+    <div id="tray" aria-live="polite"></div>
+  </section>
+  <section class="side">
+    <div class="notes"><div class="sec-h"><h2>Field notes</h2><span class="ref">page numbers are Core Rules pages</span></div>
+    <ol id="log" aria-live="polite"></ol></div>
+    <div id="prompt" aria-live="polite"></div>
+    <div id="orders" class="box"></div>
+  </section>
+</div>
+<footer>
+  <span class="sc">Quar · Clash of Rhyfles</span>
+  <span class="look">Profiles from <a href="https://www.rhyfler.com/files/CoRProfiles1026.pdf" target="_blank" rel="noopener"><i>Faction Profiles 10/26</i></a> · rules from the <a href="https://www.rhyfler.com/files/FreeCoreRules.pdf" target="_blank" rel="noopener">Free Core Rules (PDF)</a> · <a href="./">Patrol builder</a></span>
+</footer>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const d6=()=>1+Math.floor(Math.random()*6);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const sgn=n=>n>0?"+"+n:n<0?"−"+(-n):"0";
+// P3[n] = chance that 3d6 rolls n or less
+const P3=[];(()=>{const c=Array(19).fill(0);for(let a=1;a<7;a++)for(let b=1;b<7;b++)for(let e=1;e<7;e++)c[a+b+e]++;let s=0;for(let n=0;n<=18;n++){s+=c[n];P3[n]=s/216;}})();
+const chk=tn=>P3[Math.max(0,Math.min(18,tn))];
+// attacks: 3–5 always hit, 16–18 always miss
+const hitP=tn=>P3[Math.max(5,Math.min(15,tn))];
+const pct=p=>Math.round(p*100)+"%";
+const ord=n=>["","first","second","third","4th","5th"][n]||n+"th";
+
+// ---------- Geometry (inches) ----------
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+function segRect(a,b,r,pad=0){
+  const x0=r.x-pad,x1=r.x+r.w+pad,y0=r.y-pad,y1=r.y+r.h+pad,dx=b.x-a.x,dy=b.y-a.y;
+  const p=[-dx,dx,-dy,dy],q=[a.x-x0,x1-a.x,a.y-y0,y1-a.y];let t0=0,t1=1;
+  for(let i=0;i<4;i++){
+    if(p[i]===0){if(q[i]<0)return null;continue;}
+    const t=q[i]/p[i];
+    if(p[i]<0){if(t>t1)return null;if(t>t0)t0=t;}else{if(t<t0)return null;if(t<t1)t1=t;}
+  }
+  return [t0,t1];
+}
+function distSeg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
+function rectDist(p,r){const dx=Math.max(r.x-p.x,0,p.x-r.x-r.w),dy=Math.max(r.y-p.y,0,p.y-r.y-r.h);return Math.hypot(dx,dy);}
+
+// ---------- The battlefield: 2′ × 2′ (p.10), the same from both ends ----------
+const WELL={x:12,y:12};
+const TERRAIN=[
+  {t:"building",x:1,y:17,w:3.5,h:3,name:"barn"},
+  {t:"building",x:19.5,y:4,w:3.5,h:3,name:"barn"},
+  {t:"wall",x:5,y:15.2,w:5,h:.4,lvl:2,name:"stone wall"},
+  {t:"wall",x:14,y:8.4,w:5,h:.4,lvl:2,name:"stone wall"},
+  {t:"fence",x:10.5,y:13.6,w:3,h:.3,lvl:1,name:"fence"},
+  {t:"fence",x:10.5,y:10.1,w:3,h:.3,lvl:1,name:"fence"},
+  {t:"woods",x:15,y:13,w:5,h:4.5,name:"woods"},
+  {t:"woods",x:4,y:6.5,w:5,h:4.5,name:"woods"},
+];
+const isLow=T=>T.t==="wall"||T.t==="fence";
+
+// ---------- The patrols (Faction Profiles 10/26) ----------
+const PROF={
+  cM:{role:"Milwer",sk:12,mt:"1d6+2",ma:5,t:4,w:{n:"Harlech",r:8,sn:-3},lead:[2,3],sup:false},
+  cR:{role:"Rhyfler",sk:12,mt:"2d6-1",ma:5,t:4,w:{n:"Harlech",r:8,sn:-3},sup:true},
+  kM:{role:"Milwer",sk:12,mt:"1d6+2",ma:5,t:4,w:{n:"Bogen",r:6,sn:-2},lead:[2,3],sup:true},
+  kR:{role:"Rhyfler",sk:12,mt:"1d6+2",ma:5,t:4,w:{n:"Bogen",r:6,sn:-2},sup:true},
+};
+const ROSTER={
+  p:[["Ewan","cM",10.5,21.8],["Tam","cR",7,21.8],["Bryn","cR",13.5,21.8],["Ifor","cR",17,21.8]],
+  a:[["Gryg","kM",13.5,2.2],["Frytz","kR",17,2.2],["Oskar","kR",10.5,2.2],["Hob","kR",7,2.2]],
+};
+const SIDE={p:"Coftyrans",a:"Crusaders"};
+const other=s=>s==="p"?"a":"p";
+const TURNS=3;
+
+let G;
+let coachOn=true,fast=false;
+function newGame(){
+  G={units:[],smoke:[],turn:0,round:0,deck:[],removed:null,active:null,card:null,used:0,allowed:3,
+     pluck:{p:5,a:5},vp:{p:0,a:0},over:false,free:null,sel:null,mode:null,busy:false,ask:null,
+     seen:new Set(),started:false,tray:{},hl:null,endRound:null,result:null,token:{}};
+  for(const side of ["p","a"]) ROSTER[side].forEach(([name,k,x,y],i)=>G.units.push({
+    id:side+i,side,name,ini:name[0],...PROF[k],w:{...PROF[k].w},x,y,
+    prone:false,gob:false,ow:false,ooa:false,killed:false,out:false,flesh:false,primed:false,
+    acts:0,combat:false,moved:false,sprinted:false,steady:0,steadyKeep:false}));
+}
+const live=u=>!u.ooa&&!u.out;
+const unitsOf=s=>G.units.filter(u=>u.side===s);
+const foesOf=u=>G.units.filter(o=>o.side!==u.side&&live(o));
+const nm=u=>`<b class="${u.side}">${esc(u.name)}</b>`;
+// a pause that gives up if the battle was restarted meanwhile
+const wait=ms=>{const g=G;return new Promise((r,j)=>setTimeout(()=>G===g?r():j(new Error("stale")),fast?ms/4:ms));};
+
+// ---------- Rules helpers ----------
+function wallBetween(a,b){return TERRAIN.some(T=>isLow(T)&&segRect(a,b,T));}
+function engaged(a,b){
+  if(a.side===b.side||!live(a)||!live(b))return false;
+  const d=dist(a,b);return d<=1.05||(d<=1.5&&wallBetween(a,b));
+}
+const engagedWith=u=>foesOf(u).filter(o=>engaged(u,o));
+const isEngaged=u=>live(u)&&engagedWith(u).length>0;
+
+// Line of sight and cover (pp.7, 9, 15). The trainer ignores cover within 1″ of the firer.
+function sight(ap,tp,aProne,tProne){
+  for(const T of TERRAIN) if(T.t==="building"&&segRect(ap,tp,T)) return {los:false,why:"the barn is in the way"};
+  const d=dist(ap,tp),s=d>1?lerp(ap,tp,1/d):ap;
+  let obs=0,obsc=0,smoke=false,obsName="";
+  for(const T of TERRAIN){
+    if(isLow(T)){
+      if(!segRect(ap,tp,T)) continue;
+      if(aProne&&rectDist(ap,T)<=1.2) return {los:false,why:"the firer is Prone behind a "+T.name};
+      if(tProne&&rectDist(tp,T)<=1.2) return {los:false,why:"the target is Prone behind a "+T.name};
+      if(segRect(s,tp,T)&&T.lvl>obs){obs=T.lvl;obsName=T.name;}
+    } else if(T.t==="woods"&&segRect(s,tp,T)) obsc=Math.max(obsc,1);
+  }
+  for(const S of G.smoke) if(distSeg(S,s,tp)<=S.r){obsc=2;smoke=true;}
+  return {los:true,obs,obsc,smoke,obsName};
+}
+function coverOf(att,p,prone){const s=sight(att,p,att.prone,prone);return s.los?Math.min(3,s.obs+s.obsc):4;}
+
+// Ranged Attack modifiers (p.15). kind: shot | snap | ow | ret
+function rangedMods(att,tgt,o={}){
+  const ap=o.ap||att,tp=o.tp||tgt,kind=o.kind||"shot";
+  const aProne=o.aProne??att.prone,tProne=o.tProne??tgt.prone;
+  if(att.w.sn==null&&(kind==="snap"||kind==="ret")) return {why:"this weapon can't Snapshot"};
+  const s=sight(ap,tp,aProne,tProne);
+  if(!s.los) return {why:s.why};
+  const gap=Math.max(0,dist(ap,tp)-1),band=Math.max(1,Math.ceil(gap/att.w.r-1e-9));
+  if((kind==="snap"||kind==="ow")&&band>3) return {why:"more than 3 Range Bands away",band};
+  const mods=[];
+  if(band>1) mods.push([`Range Band ${band} (${gap.toFixed(1)}″ away)`,-(band-1)]);
+  if(o.react==="sked") mods.push(["Skedaddle (only Range stacks with it)",-4]);
+  else{
+    const cov=Math.min(3,s.obs+s.obsc);
+    if(cov){
+      const parts=[];
+      if(s.obs) parts.push(`${s.obsName}, ${s.obs===2?"Normal":"Light"} Obstructing`);
+      if(s.obsc) parts.push(s.smoke?"smoke on the line":"woods, Light Obscuring");
+      mods.push([`Cover: ${parts.join(" + ")}${s.obs+s.obsc>3?" (max −3)":""}`,-cov]);
+    }
+    if(tProne&&!s.obs) mods.push(["Target Prone",-2]);
+    if(o.sprint) mods.push(["Target Sprinting",-2]);
+    if(o.charge) mods.push(["Target Charging",-2]);
+    if(o.react==="ret") mods.push(["Target Returns Fire",-1]);
+  }
+  if(kind==="snap"||kind==="ret") mods.push([`Snapshot value (${att.w.n})`,att.w.sn]);
+  if(o.support) mods.push([`Supporting Fire ×${o.support}`,2*o.support]);
+  return {mods,tn:att.sk+sum(mods.map(m=>m[1])),band,gap};
+}
+// Melee Attack modifiers (p.17)
+function meleeMods(att,tgt,o={}){
+  const mods=[];
+  const fr=G.units.filter(f=>f!==att&&f.side===att.side&&engaged(f,tgt)).length;
+  const en=G.units.filter(e=>e!==tgt&&e.side===tgt.side&&engaged(e,att)).length;
+  if(fr) mods.push([`${fr} more friend${fr>1?"s":""} in contact`,fr]);
+  if(en) mods.push([`${en} more enem${en>1?"ies":"y"} in contact`,-en]);
+  if(tgt.gob) mods.push(["Target Gobsmacked",2]); else if(tgt.prone) mods.push(["Target Prone",2]);
+  if(wallBetween(att,tgt)) mods.push(["Target behind a wall or fence",-2]);
+  if(o.powerful) mods.push(["Powerful Blow",1]);
+  return {mods,tn:att.sk+sum(mods.map(m=>m[1]))};
+}
+const modsHTML=m=>`<ul class="mods"><li><span>Skill</span><span>12</span></li>${m.mods.map(([l,v])=>`<li><span>${esc(l)}</span><span>${sgn(v)}</span></li>`).join("")}<li class="tn"><span>Target Number</span><span>${m.tn}</span></li></ul>`;
+const modsTxt=m=>m.mods.length?m.mods.map(([l,v])=>`${esc(l)} ${sgn(v)}`).join(", "):"no modifiers";
+
+// ---------- Movement ----------
+function validEnd(u,p,o={}){
+  if(p.x<.5||p.y<.5||p.x>23.5||p.y>23.5) return false;
+  for(const T of TERRAIN){
+    if(T.t==="building"&&rectDist(p,T)<.5) return false;
+    if(isLow(T)&&rectDist(p,T)<.45) return false;
+  }
+  for(const o2 of G.units) if(o2!==u&&!o2.out&&dist(o2,p)<.98) return false;
+  if(o.noContact&&foesOf(u).some(e=>dist(e,p)<1.1)) return false;
+  return true;
+}
+// inches of Movement Allowance used: woods are Difficult (each inch costs 2), climbing a wall or fence costs 1″ (p.21)
+function pathCost(u,a,b){
+  const len=dist(a,b);let c=len;
+  for(const T of TERRAIN){
+    if(T.t==="building"){if(segRect(a,b,T,.45)) return Infinity;}
+    else if(isLow(T)){if(segRect(a,b,T)) c+=1;}
+    else if(T.t==="woods"){const h=segRect(a,b,T);if(h) c+=(h[1]-h[0])*len;}
+  }
+  for(const o of G.units) if(o!==u&&!o.out&&distSeg(o,a,b)<.97) return Infinity;
+  return c;
+}
+// furthest point toward `to` that the move can reach
+function reach(u,from,to,allow,o={}){
+  const ok=p=>validEnd(u,p,o)&&pathCost(u,from,p)<=allow+1e-6;
+  if(ok(to)) return to;
+  let lo=0,hi=1;
+  for(let i=0;i<22;i++){const m=(lo+hi)/2;if(pathCost(u,from,lerp(from,to,m))<=allow)lo=m;else hi=m;}
+  for(let t=lo;t>0.001;t-=0.015){const p=lerp(from,to,t);if(ok(p)) return p;}
+  return null;
+}
+// a free spot in base contact with enemy e, within the allowance
+function contactSpot(u,e,allow){
+  const base=Math.atan2(u.y-e.y,u.x-e.x);
+  for(const off of [0,.3,-.3,.6,-.6,.9,-.9,1.25,-1.25,1.6,-1.6,2.1,-2.1,2.7,-2.7,Math.PI])
+    for(const dd of [1.0,1.3,1.45]){
+      const p={x:e.x+Math.cos(base+off)*dd,y:e.y+Math.sin(base+off)*dd};
+      if(validEnd(u,p)&&pathCost(u,u,p)<=allow+1e-6&&engaged({...u,...p},e)) return p;
+    }
+  return null;
+}
+function inCover(p){return TERRAIN.some(T=>(isLow(T)&&rectDist(p,T)<=.9)||(T.t==="woods"&&rectDist(p,T)===0));}
+function setPos(u,p){u.x=Math.round(p.x*100)/100;u.y=Math.round(p.y*100)/100;}
+
+// ---------- Pluck (p.8) ----------
+const avail=(side,u)=>G.pluck[side]+(u&&u.side===side?u.steady:0);
+function pay(side,n,u){if(u&&u.side===side&&u.steady&&n){u.steady=0;n--;}G.pluck[side]-=n;}
+function gain(side,n,why){G.pluck[side]+=n;log(`${side==="p"?"You gain":"The Crusaders gain"} ${n} Pluck: ${why}.`);}
+
+// ---------- Dice ----------
+function roll3(){const d=[d6(),d6(),d6()];return {d,t:sum(d)};}
+function rollSpec(spec){const m=/^(\d)d6([+-]\d+)?$/.exec(spec),mod=+(m[2]||0);const d=Array.from({length:+m[1]},d6);return {d,mod,t:sum(d)+mod};}
+const PIPS={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[3,1],[1,3],[3,3]],5:[[1,1],[3,1],[2,2],[1,3],[3,3]],6:[[1,1],[3,1],[1,2],[3,2],[1,3],[3,3]]};
+const die=(n,cls="die")=>`<svg class="${cls}" viewBox="0 0 4 4" role="img" aria-label="${n}"><rect x=".15" y=".15" width="3.7" height="3.7" rx=".7"/>${PIPS[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".37"/>`).join("")}</svg>`;
+const diceTxt=r=>`<span class="dice">${r.d.map(n=>die(n,"die"+(r.side?" "+r.side:""))).join("")}</span>`;
+// the dice with any modifier and the total: [4][2] −1 = 5
+const rollTxt=r=>`${diceTxt(r)}${r.mod?` ${sgn(r.mod)}`:""}${r.d.length>1||r.mod?` = <b>${r.t}</b>`:""}`;
+// The dice tray under the board: each side's latest roll, what it's rolling on, what it needs and how it went
+function tray(side,r,on,need){r.side=side;G.tray[side]={d:r.d,on,need,res:"",cls:""};G.tray.last=side;G.tray.n=(G.tray.n||0)+1;G.tray[side].n=G.tray.n;renderTray();}
+function trayRes(side,res,ok){const T=G.tray[side];if(T){T.res=res;T.cls=ok==null?"":ok?"good":"bad";renderTray();}}
+let trayShown={};
+function renderTray(){
+  const el=$("#tray");
+  el.innerHTML=["p","a"].map(side=>{
+    const T=G&&G.tray[side],h=`<h3>${side==="p"?"You roll":"They roll"}</h3>`;
+    if(!T) return `<div class="half ${side}">${h}<span class="note">${side==="p"?"Your":"Their"} dice will show here.</span></div>`;
+    // only tumble the dice for a new roll, not when the result is filled in
+    const fresh=trayShown[side]!==T.n;trayShown[side]=T.n;
+    return `<div class="half ${side}${G.tray.last===side?" last":""}">${h}<div class="tray-dice">${T.d.map(n=>die(n,`die big ${side}${fresh?"":" still"}`)).join("")}</div>
+      <div class="on">${T.on}</div><div class="need">${T.need}</div><div class="tray-res ${T.cls}">${T.res}</div></div>`;
+  }).join("");
+}
+function outcome2(a,b){ // random outcome notation (p.7)
+  if(a===6&&b===6) return "6/6"; if(a===1&&b===1) return "1/1";
+  if((a===6&&b===1)||(a===1&&b===6)) return "6/1";
+  if(a===6||b===6) return "6/-"; if(a===1||b===1) return "1/-"; return "-/-";
+}
+
+// ---------- Field notes ----------
+const LOG=$("#log");
+function log(html,cls=""){const li=document.createElement("li");if(cls)li.className=cls;li.innerHTML=html;LOG.appendChild(li);LOG.scrollTop=LOG.scrollHeight;}
+function coach(key,html){if(G.seen.has(key))return;G.seen.add(key);if(coachOn)log(html,"coach");}
+
+// ---------- Questions on the page ----------
+function ask(html,choices){
+  return new Promise(res=>{G.ask={html,choices,res};renderPrompt();render();});
+}
+function renderPrompt(){
+  const el=$("#prompt");
+  if(!G.ask){el.innerHTML="";return;}
+  el.innerHTML=`<div class="q">${G.ask.html}</div><div class="choices">${G.ask.choices.map((c,i)=>`<button class="btn${c.primary?" primary":""}" data-ch="${i}">${c.label}${c.note?`<small>${c.note}</small>`:""}</button>`).join("")}</div>`;
+  el.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+$("#prompt").addEventListener("click",e=>{
+  const b=e.target.closest("[data-ch]");if(!b||!G.ask)return;
+  const {res,choices}=G.ask;G.ask=null;G.hl=null;renderPrompt();render();res(choices[+b.dataset.ch].value);
+});
+
+// ---------- Status changes ----------
+async function takeOOA(u,bySide,o={}){
+  if(!live(u)) return;
+  u.ooa=true;u.prone=true;u.gob=false;u.ow=false;
+  if(o.killed) u.killed=true;
+  if(u.flesh){u.out=true;log(`${nm(u)} is ${o.killed?"Killed":"Out of Action"} again and leaves the battlefield.`);}
+  else log(`${nm(u)} is <b>${o.killed?"Killed":"Out of Action"}</b>.`,"big");
+  coach("ooa","Out of Action (p.6): the model is tipped over. A friend can Tend Wounded to see how badly they're hurt (p.25).");
+  if(bySide&&bySide!==u.side&&!o.noPluck) gain(bySide,1,"an enemy went Out of Action");
+  else if(bySide&&bySide!==u.side&&o.noPluck) coach("nopluck","No Pluck for that one: Pluck spent to raise the roll means you don't gain a point when the target goes Out of Action (p.8).");
+  render();
+  if(u.primed){u.primed=false;await dropGrenade(u);}
+}
+async function gobsmack(u){
+  if(!live(u)||u.gob) return;
+  u.gob=true;u.prone=true;
+  if(u.ow){u.ow=false;log(`${nm(u)} loses Overwatch.`);}
+  log(`${nm(u)} is <b>Gobsmacked</b> and Prone.`);
+  coach("gob","Gobsmacked (p.6): the rhyfler drops Prone. Its only Tasks are Prone Movement toward cover or Recover. It can't React to attacks, and melee attacks against it get +2.");
+  render();
+  if(u.primed){u.primed=false;await dropGrenade(u);}
+}
+function checkWipe(){
+  for(const s of ["p","a"]) if(!unitsOf(s).some(live)) G.over=true;
+}
+
+// ---------- Ranged combat (pp.14–16) ----------
+async function shoot(att,tgt,kind,o={}){
+  if(!live(att)||!live(tgt)) return;
+  let react=o.react||"none";
+  const verb={shot:"shoots at",snap:"takes a Snapshot at",ow:"fires from Overwatch at",ret:"returns fire at"}[kind];
+  log(`${nm(att)} ${verb} ${nm(tgt)}.`);
+  if(kind==="shot"&&!tgt.gob){
+    react=await chooseReaction(tgt,att,{kind:"shot"});
+    if(react!=="none") log(`${nm(tgt)} ${react==="sked"?"Skedaddles":"will Return Fire"}.`);
+  }
+  const sup=(o.support||[]).length;
+  const m=rangedMods(att,tgt,{kind,react,sprint:o.sprint,charge:o.charge,support:sup});
+  if(m.tn==null){log(`No shot: ${m.why}.`);return;}
+  const r=roll3();let hit=false,bumped=false;
+  const what={shot:"shot",snap:"Snapshot",ow:"Overwatch shot",ret:"return fire"}[kind];
+  log(`${modsTxt(m)}.`);
+  r.side=att.side;
+  log(`<b>Skill check:</b> roll 3d6, needs <b class="tnv">${m.tn} or less</b> (${pct(hitP(m.tn))}). ${rollTxt(r)}.`);
+  coach("dice","Dice: a Skill check is three six-sided dice (3d6) added up. Equal to or under the Target Number passes. The latest roll is also shown big under the table.");
+  tray(att.side,r,`${{shot:"Ranged Attack",snap:"Snapshot",ow:"Overwatch",ret:"Return Fire"}[kind]}: Skill check on 3d6 <span class="pg">p.16</span>`,`${esc(att.name)} at ${esc(tgt.name)}: needs ${m.tn} or less (${pct(hitP(m.tn))})`);
+  await wait(500);
+  if(r.t===18){
+    log(`The ${att.w.n} explodes before it fires.`);trayRes(att.side,"18: the weapon explodes",false);
+    coach("r18","A roll of 18 always means the weapon blows up: the firer goes Out of Action (p.16).");
+    await takeOOA(att,null);
+  }else if(r.t>=16){
+    log(`The ${att.w.n} jams.`);trayRes(att.side,`${r.t}: the weapon jams`,false);
+    coach("r16","16 or 17 is a malfunction whatever the Target Number: no shot, and the firer is Gobsmacked (p.16).");
+    await gobsmack(att);
+  }else{
+    hit=r.t<=5||r.t<=m.tn;
+    if(r.t<=5&&r.t>m.tn) coach("auto","Rolls of 3 to 5 always hit, however bad the modifiers (p.16).");
+    if(!hit&&r.t===m.tn+1&&avail(att.side,att)>=1&&await bumpOK(att,`Missed by one. Spend 1 Pluck to turn ${r.t} into a hit?`)){
+      pay(att.side,1,att);bumped=true;hit=true;log(`${att.side==="p"?"You spend":"They spend"} 1 Pluck to make it a hit.`);
+    }
+    if(hit){
+      log(r.t===3?"A 3: an automatic hit, and a free Activation.":"Hit.");trayRes(att.side,`${r.t}: hit`,true);
+      await takeOOA(tgt,att.side,{noPluck:bumped});
+      if(r.t===3&&att.side===G.active&&kind==="shot"&&live(att)){G.free=att;log(`${nm(att)} gets an immediate free Activation, which can be a second Combat Task.`);}
+    } else {log("Miss.");trayRes(att.side,`${r.t}: miss`,false);}
+  }
+  if(sup) coach("support","Supporting Fire (p.22): every Support rhyfler within 4″ with sight of the target can spend 1 Pluck to give the firer +2. Supporters can't make a Combat Task until your next round.");
+  if(live(tgt)&&!tgt.gob){
+    if(react==="sked") await skedaddle(tgt,att,r.t);
+    else if(react==="ret"&&live(att)) await shoot(tgt,att,"ret");
+  }
+  render();
+  return {hit};
+}
+
+// Reactions (pp.14, 16): None, Skedaddle or Return Fire
+function reactionInfo(tgt,att,o){
+  const base=rangedMods(att,tgt,{...o,react:"none"});
+  if(base.tn==null) return null;
+  const sk=rangedMods(att,tgt,{...o,react:"sked"}),rf=rangedMods(att,tgt,{...o,react:"ret"});
+  const back=rangedMods(tgt,att,{kind:"ret"});
+  let canRet=back.tn!=null&&!isEngaged(tgt);
+  if(o.activeTask&&tgt.combat) canRet=false;
+  return {base,sk,rf,back,canRet};
+}
+async function chooseReaction(tgt,att,o){
+  if(tgt.gob||!live(tgt)) return "none";
+  const I=reactionInfo(tgt,att,o);if(!I) return "none";
+  if(tgt.side==="a") return aiReaction(tgt,I,o);
+  coach("react","Reactions (p.14): before the dice, a target that isn't Gobsmacked picks one. Skedaddle: −4 to be hit, then a dash for cover. Return Fire: −1 to be hit, then shoot back using your Snapshot value if you're still Ready.");
+  const lost=o.activeTask?" Reacting costs this rhyfler the Task it was doing.":"";
+  const ch=[
+    {label:`Take it`,note:`they need ${I.base.tn} (${pct(hitP(I.base.tn))})`,value:"none"},
+    {label:`Skedaddle`,note:`they need ${I.sk.tn} (${pct(hitP(I.sk.tn))}); then dash for cover, maybe Gobsmacked`,value:"sked"},
+  ];
+  if(I.canRet) ch.push({label:"Return Fire",note:`they need ${I.rf.tn} (${pct(hitP(I.rf.tn))}); you shoot back needing ${I.back.tn} (${pct(hitP(I.back.tn))})`,value:"ret"});
+  G.hl={line:[att,tgt]};
+  return await ask(`${nm(att)} is shooting at ${nm(tgt)}. How does ${esc(tgt.name)} react?${lost}`,ch);
+}
+function aiReaction(tgt,I,o){
+  const p0=hitP(I.base.tn),ps=hitP(I.sk.tn),pr=hitP(I.rf.tn),q=I.canRet?hitP(I.back.tn):0;
+  const pen=o.activeTask?.18:0;
+  const opts=[["none",-p0],["sked",-ps-.12-pen],["ret",I.canRet?-pr+.55*q*(1-pr)-pen:-9]];
+  opts.sort((a,b)=>b[1]-a[1]);
+  return opts[0][0];
+}
+async function skedaddle(u,att,roll){
+  const cur=coverOf(att,u,false);let best=null;
+  for(let dx=-5;dx<=5;dx+=.5)for(let dy=-5;dy<=5;dy+=.5){
+    const p={x:u.x+dx,y:u.y+dy};
+    if(Math.hypot(dx,dy)>u.ma||!validEnd(u,p)||pathCost(u,u,p)>u.ma) continue;
+    const c=coverOf(att,p,false);
+    if(c<=cur) continue;
+    const d=Math.hypot(dx,dy);
+    if(!best||d<best.d-.01||(Math.abs(d-best.d)<.01&&c>best.c)) best={p,d,c};
+  }
+  const bad=roll<=12;
+  if(best){setPos(u,best.p);log(`${nm(u)} dives ${best.d.toFixed(1)}″ into cover.`);}
+  else if(cur>0) log(`${nm(u)} is already in the best cover nearby and stays put.`);
+  else{
+    const away=Math.atan2(u.y-att.y,u.x-att.x),p={x:u.x+Math.cos(away),y:u.y+Math.sin(away)};
+    if(validEnd(u,p)) setPos(u,p);
+    log(`No cover within reach: ${nm(u)} throws itself 1″ flat.`);
+  }
+  u.prone=true;
+  coach("sked","Skedaddle (p.16): if the attacker rolled 12 or less, they choose the path to cover and the target ends Prone and Gobsmacked. 13 or more and the target chooses, ending Prone. The trainer always takes the nearest better cover.");
+  if(bad||(!best&&cur===0)) await gobsmack(u); else log(`${nm(u)} ends Prone.`);
+  render();
+}
+
+// ---------- Melee (p.17) ----------
+const meleeResult=(m,T)=>m>=3*T?"killed":m>=2*T?"ooa":m>T?"gob":m===T?"push":"none";
+async function melee(att,tgt,o={}){
+  if(!live(att)||!live(tgt)) return;
+  const m=meleeMods(att,tgt,o);
+  log(`${nm(att)} ${o.free?"gets a free melee attack on":"attacks"} ${nm(tgt)}${o.powerful?" with a Powerful Blow":""}.`);
+  coach("melee","Melee (p.17): a Skill check to hit, then roll Might against the target's Toughness. Over T: Gobsmacked. Double: Out of Action. Triple: Killed. A Gobsmacked rhyfler hit again in melee goes Out of Action.");
+  const r=roll3();
+  log(`${modsTxt(m)}.`);
+  r.side=att.side;
+  log(`<b>Skill check:</b> roll 3d6, needs <b class="tnv">${m.tn} or less</b> (${pct(hitP(m.tn))}). ${rollTxt(r)}.`);
+  tray(att.side,r,`Melee Attack: Skill check on 3d6 <span class="pg">p.17</span>`,`${esc(att.name)} on ${esc(tgt.name)}: needs ${m.tn} or less (${pct(hitP(m.tn))})`);
+  await wait(500);
+  if(r.t>=16){trayRes(att.side,`${r.t}: a wild swing, free attack back`,false);
+    log(`A wild swing. ${nm(tgt)} gets a free attack${r.t===18?" with Might doubled":""}.`);
+    if(live(tgt)&&!tgt.gob&&!o.free) await melee(tgt,att,{free:true,double:r.t===18});
+    return;
+  }
+  let hit=r.t<=5||r.t<=m.tn,bumped=false;
+  if(!hit&&r.t===m.tn+1&&avail(att.side,att)>=1&&await bumpOK(att,`Missed by one. Spend 1 Pluck to turn ${r.t} into a hit?`)){
+    pay(att.side,1,att);bumped=true;hit=true;log(`${att.side==="p"?"You spend":"They spend"} 1 Pluck to make it a hit.`);
+  }
+  if(!hit){log("Miss.");trayRes(att.side,`${r.t}: miss`,false);return;}
+  trayRes(att.side,`${r.t}: hit, now roll Might`,true);await wait(450);
+  const mult=(r.t===3?3:r.t<=5?2:1)*(o.double?2:1);
+  const mr=rollSpec(att.mt);mr.side=att.side;let might=(mr.t+(o.powerful?1:0))*mult;
+  log(`Hit${mult>1?`, Might ×${mult}`:""}. <b>Might roll:</b> ${att.mt}${o.powerful?" +1":""}, ${rollTxt(mr)}${o.powerful||mult>1?` → <b>${might}</b>`:""} against Toughness ${tgt.t}.`);
+  coach("might","Might is written as dice: 2d6-1 means roll two dice, add them and take 1 away (p.6).");
+  tray(att.side,mr,`Might roll: ${att.mt}${o.powerful?" +1":""}${mult>1?` ×${mult}`:""} against Toughness <span class="pg">p.17</span>`,`${esc(tgt.name)} has T ${tgt.t}: over ${tgt.t} Gobsmacks, ${2*tgt.t}+ Out of Action`);
+  let res=meleeResult(might,tgt.t);if(res==="gob"&&tgt.gob) res="ooa";
+  let up=meleeResult(might+1,tgt.t);if(up==="gob"&&tgt.gob) up="ooa";
+  if(up!==res&&avail(att.side,att)>=1&&await bumpOK(att,`Spend 1 Pluck to make the Might ${might+1}? That turns “${res}” into “${up}”.`,true)){
+    pay(att.side,1,att);bumped=true;might++;res=up;log(`${att.side==="p"?"You spend":"They spend"} 1 Pluck: Might ${might}.`);
+  }
+  trayRes(`${might}: ${{killed:"Killed",ooa:"Out of Action",gob:"Gobsmacked",push:"no damage, pushed",none:"no damage"}[res]}`,res!=="none"&&res!=="push");
+  if(res==="killed") await takeOOA(tgt,att.side,{killed:true,noPluck:bumped});
+  else if(res==="ooa") await takeOOA(tgt,att.side,{noPluck:bumped});
+  else if(res==="gob") await gobsmack(tgt);
+  else if(res==="push"){
+    const a=Math.atan2(tgt.y-att.y,tgt.x-att.x),p={x:tgt.x+Math.cos(a)*.6,y:tgt.y+Math.sin(a)*.6};
+    log(`Equal to Toughness: no damage, but ${nm(tgt)} is pushed back.`);
+    if(validEnd(tgt,p)) setPos(tgt,p);
+  } else log("Under Toughness: no damage.");
+  render();
+}
+async function bumpOK(u,q,might){
+  if(u.side==="a") return might?G.pluck.a>=1:G.pluck.a>=1;
+  coach("bump","Pluck (p.8): spend 1 to add one to a Skill check or Might roll. You don't gain Pluck for an enemy you only took Out of Action thanks to that point.");
+  return await ask(q+` You have ${avail("p",u)} Pluck.`,[{label:"Spend 1 Pluck",value:true,primary:true},{label:"Keep it",value:false}]);
+}
+
+// ---------- Grenades and blasts (pp.18–19, 22) ----------
+async function dropGrenade(u){
+  log(`${nm(u)} drops a Primed grenade.`);
+  coach("drop","A Primed Explosive goes off if its carrier is Gobsmacked or taken Out of Action (p.23). The fallen rhyfler counts as both target and thrower.");
+  await frag(u,u);
+}
+async function frag(thr,tgt){
+  const a=d6(),b=d6(),o=outcome2(a,b),pt={x:tgt.x,y:tgt.y};
+  G.blast={...pt,r:1.5};render();
+  log(`<b>Frag grenade:</b> roll 2 dice on the chart (p.22). ${diceTxt({d:[a,b],side:thr.side})} = <b>${o}</b>.`);
+  tray(thr.side,{d:[a,b]},`Frag Grenade chart: 2 dice <span class="pg">p.22</span>`,`${esc(thr.name)}'s grenade${tgt!==thr?` at ${esc(tgt.name)}`:""}: 6s are good, 1s bad`);
+  trayRes(thr.side,`${o}: ${{"6/6":"On Time, On Target!","6/-":"Score!","6/1":"Fire in the Hole!","-/-":"a weak blast","1/-":"Did You Pull the Pin?","1/1":"Gaaaack!"}[o]}`,o[0]==="6"||o==="-/-");
+  coach("frag","Grenades don't use a Skill check: roll two dice on the chart (p.22). 6/6 is best, 1/1 is a disaster. The Medium template is 3″ across, and nobody under it can React.");
+  const under=G.units.filter(u=>live(u)&&u!==tgt&&dist(u,pt)<=2);
+  if(o==="6/6"){log("On Time, On Target!");await blast([[tgt,"3d6"],...under.map(u=>[u,"2d6"])],pt,thr);}
+  else if(o==="6/-"){log("Score!");await blast([[tgt,"2d6"],...under.map(u=>[u,"2d6"])],pt,thr);}
+  else if(o==="6/1"){
+    log(`Fire in the Hole! ${nm(tgt)} leaps on the grenade.`);
+    await takeOOA(tgt,thr.side);
+    const mates=G.units.filter(u=>live(u)&&u.side===tgt.side&&dist(u,tgt)<=3);
+    if(mates.length) gain(tgt.side,mates.length,"enraged comrades within 2″");
+  }
+  else if(o==="-/-"){
+    log("Cadiershoes and Hand Grenades: a weak blast.");
+    await blast([[tgt,"1d6"]],pt,thr);
+    for(const u of under) if(live(u)){u.prone=true;log(`${nm(u)} is knocked Prone.`);}
+  }
+  else if(o==="1/-") log("Did You Pull the Pin? It bounces away harmlessly.");
+  else {log(`Gaaaack! ${nm(thr)} drops it.`);G.blast={x:thr.x,y:thr.y,r:1.5};await blast([[thr,"2d6"]],{x:thr.x,y:thr.y},thr);}
+  await wait(700);G.blast=null;render();
+}
+async function blast(list,pt,src){
+  for(const [u,spec] of list){
+    if(!live(u)) continue;
+    const tn=u.sk-2,r=roll3();r.side=u.side;
+    let tc=r.t<=tn;
+    log(`${nm(u)} Takes Cover. <b>Skill check:</b> roll 3d6, needs ${tn} or less (Medium template −2). ${rollTxt(r)}: ${tc?"made it":"failed"}.`);
+    tray(u.side,r,`Take Cover: Skill check on 3d6 <span class="pg">p.19</span>`,`${esc(u.name)}: needs ${tn} or less (Medium template −2)`);
+    trayRes(u.side,`${r.t}: ${tc?"made it, Might halved":"caught in the blast"}`,tc);await wait(450);
+    coach("cover","Take Cover (p.19): everyone under a template rolls Skill −1/−2/−3 for Small/Medium/Large. Pass and the Might is halved. Pass behind a wall from the blast and you take nothing at all, but end Prone.");
+    if(tc&&wallBetween(pt,u)&&dist(pt,u)>.2){u.prone=true;log(`The ${"wall"} soaks it up: no damage, ${nm(u)} is Prone.`);continue;}
+    const mr=rollSpec(spec);mr.side=src.side;let might=tc?Math.floor(mr.t/2):mr.t;
+    log(`<b>Blast Might roll:</b> ${spec}, ${rollTxt(mr)}${tc?`, halved to <b>${might}</b>`:""}, against Toughness ${u.t}.`);
+    tray(src.side,mr,`Blast Might roll: ${spec} against Toughness <span class="pg">p.19</span>`,`on ${esc(u.name)}, T ${u.t}${tc?": halved for Taking Cover":""}`);
+    trayRes(src.side,`${might}: ${might>=3*u.t?"Killed":might>=2*u.t?"Out of Action":might>u.t?"Gobsmacked":might===u.t?"knocked Prone":"pushed clear"}`,might>u.t);await wait(450);
+    const by=src.side!==u.side?src.side:null;
+    const push=()=>{let a=Math.atan2(u.y-pt.y,u.x-pt.x);if(dist(u,pt)<.1)a=Math.atan2(u.y-src.y,u.x-src.x)+(u===src?Math.PI:0);const p={x:pt.x+Math.cos(a)*2,y:pt.y+Math.sin(a)*2};if(validEnd(u,p))setPos(u,p);};
+    if(might>=3*u.t) await takeOOA(u,by,{killed:true});
+    else if(might>=2*u.t) await takeOOA(u,by);
+    else if(might>u.t){push();await gobsmack(u);}
+    else if(might===u.t){push();u.prone=true;log(`${nm(u)} is thrown clear and Prone.`);}
+    else {push();log(`${nm(u)} is pushed to the edge of the blast.`);}
+    render();
+  }
+}
+function smoke(thr,pt){
+  const a=d6(),b=d6(),o=outcome2(a,b);
+  const rnd=(c,dmax)=>{const ang=Math.random()*Math.PI*2,d=Math.random()*dmax;return {x:c.x+Math.cos(ang)*d,y:c.y+Math.sin(ang)*d};};
+  const put=(c,r)=>G.smoke.push({x:Math.max(0,Math.min(24,c.x)),y:Math.max(0,Math.min(24,c.y)),r});
+  log(`<b>Smoke grenade:</b> roll 2 dice on the chart (p.22). ${diceTxt({d:[a,b],side:thr.side})} = <b>${o}</b>.`);
+  tray(thr.side,{d:[a,b]},`Smoke Grenade chart: 2 dice <span class="pg">p.22</span>`,`${esc(thr.name)}'s smoke: 6s are good, 1s bad`);
+  trayRes(thr.side,o,o[0]==="6");
+  coach("smoke","Smoke (p.22): a Medium template that gives −2 to any shot traced through it. It's cleared at the end of the Turn.");
+  if(o==="6/6"){log("On Time, On Target! Two clouds.");put(pt,1.5);const ang=Math.random()*Math.PI*2;put({x:pt.x+Math.cos(ang)*3,y:pt.y+Math.sin(ang)*3},1.5);}
+  else if(o==="6/-"){log("Score!");put(pt,1.5);}
+  else if(o==="6/1"){log("Whoops, the wind took it: a second cloud drifts off.");put(pt,1.5);const ang=Math.random()*Math.PI*2;put({x:pt.x+Math.cos(ang)*3,y:pt.y+Math.sin(ang)*3},1.5);}
+  else if(o==="-/-"){log("Close Only Counts With… it lands nearby.");put(rnd(pt,2),1.5);}
+  else if(o==="1/-"){log("Did You Pull the Pin? Just a wisp (Small template).");put(pt,.5);}
+  else {log(`Gaaaack! ${nm(thr)} drops it at their feet.`);const ang=Math.atan2(pt.y-thr.y,pt.x-thr.x);put({x:thr.x+Math.cos(ang)*1.5,y:thr.y+Math.sin(ang)*1.5},1.5);}
+  render();
+}
+
+// ---------- Interruptions (p.20) ----------
+// Before a mover gets to its end point, Overwatch and Snapshot can stop it at the point the shooter likes best.
+async function interruptMove(u,from,to,kind,o={}){
+  const len=dist(from,to);if(len<.3) return false;
+  const pts=[];for(let s=.5;s<len;s+=.5) pts.push(lerp(from,to,s/len));
+  if(kind!=="charge") pts.push(to);
+  if(!pts.length) return false;
+  const flags={sprint:kind==="sprint",charge:kind==="charge"};
+  const best=(e,k)=>{let b=null;for(const p of pts){const m=rangedMods(e,u,{kind:k,tp:p,...flags});if(m.tn!=null&&(!b||m.tn>b.m.tn))b={p,m};}return b;};
+  const fs=other(u.side);
+  for(const k of ["ow","snap"]){
+    if(!live(u)) return true;
+    const cands=unitsOf(fs).filter(e=>live(e)&&!e.gob&&!isEngaged(e)&&(k==="ow"?e.ow:(avail(fs)>=1&&e.w.sn!=null&&(kind!=="charge"||e===o.chargeTarget))))
+      .map(e=>({e,b:best(e,k)})).filter(c=>c.b);
+    if(!cands.length) continue;
+    G.hl={path:[from,to],mover:u};render();
+    const pick=fs==="p"?await playerInterrupt(u,k,cands,kind):aiInterrupt(k,cands);
+    G.hl=null;
+    if(!pick) continue;
+    if(k==="snap"){pay(fs,1);}
+    if(k==="ow") pick.e.ow=false;
+    setPos(u,pick.b.p);G.hl={at:pick.b.p};render();await wait(500);
+    log(`${nm(pick.e)} interrupts ${nm(u)} ${k==="ow"?"from Overwatch":"with a Snapshot (1 Pluck)"}, ${dist(from,pick.b.p).toFixed(1)}″ along its path.`);
+    coach("interrupt","Interruptions (p.20): Overwatch shoots first at an enemy that moves or attacks within 3 Range Bands. A Snapshot costs 1 Pluck and uses the weapon's Snapshot value. The shooter picks where on the path the mover is caught.");
+    let react="none";
+    if(kind==="sprint") coach("sprintint","A Sprinting rhyfler can't React to Interruptions, but the shot takes −2 (p.21).");
+    else if(kind==="charge") coach("chargeint","A Charging rhyfler can't React. Overwatch and the target's Snapshot take an extra −2 (p.23).");
+    else{
+      react=await chooseReaction(u,pick.e,{kind:k,activeTask:true});
+      if(react!=="none") log(`${nm(u)} ${react==="sked"?"Skedaddles":"Returns Fire"} and gives up its move.`);
+      if(react==="ret") u.combat=true;
+    }
+    G.hl=null;
+    await shoot(pick.e,u,k,{react,...flags});
+    if(!live(u)||u.gob||react!=="none") return true;
+  }
+  return false;
+}
+async function playerInterrupt(u,k,cands,kind){
+  const ch=cands.map(c=>({label:`${k==="ow"?"Fire from Overwatch":"Snapshot"}: ${esc(c.e.name)}`,note:`needs ${c.b.m.tn} (${pct(hitP(c.b.m.tn))})${k==="snap"?", costs 1 Pluck":""}`,value:c}));
+  ch.push({label:k==="ow"?"Hold fire (stay on Overwatch)":"Let it go",value:null});
+  const what={sprint:"Sprints",charge:"Charges",prone:"crawls",move:"moves",disengage:"breaks away and moves"}[kind]||"moves";
+  return await ask(`${nm(u)} ${what}. ${k==="ow"?"You have a rhyfler on Overwatch.":`Spend 1 Pluck for a Snapshot? You have ${G.pluck.p}.`}`,ch);
+}
+function aiInterrupt(k,cands){
+  cands.sort((a,b)=>b.b.m.tn-a.b.m.tn);const c=cands[0],p=hitP(c.b.m.tn);
+  if(k==="ow") return p>=.12?c:null;
+  return p>=(G.pluck.a>=3?.3:.42)?c:null;
+}
+// Overwatch can also interrupt an enemy's Ranged Attack or grenade (p.20). Returns true if the Task is lost.
+async function combatInterrupt(u,what){
+  const fs=other(u.side);
+  const cands=unitsOf(fs).filter(e=>live(e)&&e.ow&&!e.gob&&!isEngaged(e)).map(e=>({e,b:{p:u,m:rangedMods(e,u,{kind:"ow"})}})).filter(c=>c.b.m.tn!=null);
+  if(!cands.length||isEngaged(u)) return false;
+  G.hl={line:[cands[0].e,u]};render();
+  const pick=fs==="p"?await ask(`${nm(u)} is about to ${what}. Fire from Overwatch first?`,[...cands.map(c=>({label:`Fire: ${esc(c.e.name)}`,note:`needs ${c.b.m.tn} (${pct(hitP(c.b.m.tn))})`,value:c})),{label:"Hold fire (stay on Overwatch)",value:null}]):aiInterrupt("ow",cands);
+  G.hl=null;
+  if(!pick) return false;
+  pick.e.ow=false;
+  log(`${nm(pick.e)} fires from Overwatch before ${nm(u)} can ${what}.`);
+  coach("interrupt","Interruptions (p.20): Overwatch shoots first at an enemy that moves or attacks within 3 Range Bands. If the attacker survives without Reacting, it carries on with its Task.");
+  const react=await chooseReaction(u,pick.e,{kind:"ow",activeTask:true});
+  if(react!=="none") log(`${nm(u)} ${react==="sked"?"Skedaddles":"Returns Fire"} instead.`);
+  await shoot(pick.e,u,"ow",{react});
+  return !live(u)||u.gob||react!=="none";
+}
+
+// ---------- Tasks (pp.21–25). Shared by you and the computer. ----------
+// Every Task spends one Activation from the card, and the rhyfler can do two a round (one of them a Combat Task).
+function spendAct(u,combat,keepOW){
+  if(G.free===u) G.free=null; else {G.used++;u.acts++;}
+  if(combat) u.combat=true;
+  if(!keepOW&&u.ow){u.ow=false;}
+}
+function endTask(u){if(u.steadyKeep)u.steadyKeep=false;else u.steady=0;checkWipe();}
+const allowOf=(u,kind)=>kind==="sprint"||kind==="charge"?2*u.ma:kind==="prone"?u.ma/2:u.prone?u.ma-1:u.ma;
+
+async function doMove(u,to,kind,o={}){
+  const from={x:u.x,y:u.y};
+  const stopped=await interruptMove(u,from,to,kind,o);
+  if(stopped||!live(u)) {render();return false;}
+  setPos(u,to);render();await wait(350);
+  if(kind==="sprint"){
+    const e=foesOf(u).find(e=>!e.gob&&distSeg(e,from,to)<3);
+    if(e){
+      log(`${nm(u)} Sprinted within 2″ of ${nm(e)}, who gets a free melee attack.`);
+      coach("sprint2","Sprinting can't take a rhyfler within 2″ of an enemy. If it does, that enemy gets a free melee attack (p.21).");
+      await melee(e,u,{free:true});
+    }
+  }
+  return true;
+}
+async function tMove(u,to,o={}){
+  spendAct(u);u.moved=true;
+  const stood=u.prone;if(u.prone) u.prone=false;
+  log(`${nm(u)} makes a Standard Move${stood?", giving up 1″ to stand":""}.`);
+  if(stood) coach("stand","A Prone rhyfler can stand with a Standard Move by giving up 1″ of its Movement Allowance (p.6).");
+  const ok=await doMove(u,to,"move");
+  if(ok&&o.endProne){u.prone=true;log(`${nm(u)} drops Prone.`);coach("goprone","Any move can end Prone (p.6). Shots at a Prone rhyfler take −2, but that doesn't stack with a wall. Prone right behind a wall, it can't be seen at all.");}
+  if(ok&&isEngaged(u)){log(`${nm(u)} is now <b>Engaged</b>.`);coach("eng","Engaged (p.6): models in base contact. They can't shoot or be shot. Melee Attack or Disengage are the ways out.");}
+}
+async function tSprint(u,to,o={}){
+  spendAct(u);u.moved=true;u.sprinted=true;
+  log(`${nm(u)} Sprints.`);
+  coach("sprint","Sprint (p.21): up to double the Movement Allowance. No other move or Charge this round. Shots at a Sprinter take −2, but it can't React.");
+  const ok=await doMove(u,to,"sprint");
+  if(ok&&live(u)&&!u.gob&&o.endProne){u.prone=true;log(`${nm(u)} drops Prone.`);}
+}
+async function tProne(u,to,o={}){
+  spendAct(u);u.moved=true;
+  log(`${nm(u)} crawls (Prone Movement).`);
+  coach("pmove","Prone Movement (p.21): half the Movement Allowance. A Gobsmacked rhyfler may only crawl toward cover or Recover.");
+  const ok=await doMove(u,to,"prone");
+  if(ok&&o.stand&&!u.gob&&inCover(u)){u.prone=false;log(`${nm(u)} reaches cover and gets up.`);}
+}
+async function tDisengage(u,to){
+  spendAct(u);u.moved=true;
+  const foes=engagedWith(u),ready=foes.filter(e=>!e.gob);
+  log(`${nm(u)} tries to Disengage.`);
+  coach("diseng","Disengage (p.21): a Skill check, −1 for each extra enemy in contact. Fail and the enemy gets a free attack; survive it and you can still move away. No check needed against a Gobsmacked enemy.");
+  if(ready.length){
+    const tn=u.sk-(foes.length-1),r=roll3();r.side=u.side;
+    log(`<b>Skill check:</b> roll 3d6, needs ${tn} or less. ${rollTxt(r)}.`);
+    tray(u.side,r,`Disengage: Skill check on 3d6 <span class="pg">p.21</span>`,`${esc(u.name)}: needs ${tn} or less`);
+    trayRes(u.side,`${r.t}: ${r.t<=tn?"breaks away":"fails"}`,r.t<=tn);await wait(450);
+    if(r.t>tn){log("Failed.");await melee(ready[0],u,{free:true});if(!live(u)||u.gob) return;}
+  }
+  await doMove(u,to,"disengage");
+}
+async function tShoot(u,tgt,supporters=[]){
+  spendAct(u,true);
+  for(const s of supporters){pay(u.side,1);s.combat=true;}
+  if(supporters.length) log(`${supporters.map(nm).join(" and ")} give${supporters.length>1?"":"s"} Supporting Fire (${supporters.length} Pluck).`);
+  if(await combatInterrupt(u,"shoot")) return;
+  if(!live(tgt)){log("The target is already down.");return;}
+  await shoot(u,tgt,"shot",{support:supporters});
+}
+async function tCharge(u,tgt){
+  spendAct(u,true);u.moved=true;pay(u.side,1,u);
+  const p=contactSpot(u,tgt,2*u.ma);
+  log(`${nm(u)} Charges ${nm(tgt)} (1 Pluck).`);
+  coach("charge","Charge (p.23): costs 1 Pluck. Move up to double, then make a Melee Attack as part of the same Activation. Only the target can Snapshot at a charger, and a charger can't React.");
+  if(!p){log("No way through.");return;}
+  const ok=await doMove(u,p,"charge",{chargeTarget:tgt});
+  if(ok&&live(u)&&!u.gob&&engaged(u,tgt)) await melee(u,tgt);
+}
+async function tMelee(u,tgt,powerful){
+  spendAct(u,true);
+  if(powerful) pay(u.side,1,u);
+  if(powerful) coach("pblow","Powerful Blow (p.23): 1 Pluck for +1 to the Skill check and +1 Might.");
+  await melee(u,tgt,{powerful});
+}
+async function tOverwatch(u){
+  spendAct(u,true,true);u.ow=true;
+  log(`${nm(u)} goes on <b>Overwatch</b>.`);
+  coach("ow","Overwatch (p.23) is the rhyfler's Combat Task. It lasts until the rhyfler does another Task, so it can shoot the first enemy that moves or attacks within 3 Range Bands, even in the enemy's round.");
+  render();
+}
+async function tPrime(u){
+  spendAct(u);u.primed=!u.primed;
+  log(u.primed?`${nm(u)} Primes a grenade.`:`${nm(u)} makes the grenade safe again.`);
+  coach("prime","Prime Explosive (p.23) is a separate Task before Throw Grenade. Careful: if a Primed rhyfler is Gobsmacked or taken Out of Action, it drops the grenade and it goes off.");
+  render();
+}
+async function tThrow(u,type,target){
+  spendAct(u,true);
+  log(`${nm(u)} throws a ${type} grenade.`);
+  if(await combatInterrupt(u,"throw")) return;
+  if(!u.primed||!live(u)) return;
+  u.primed=false;
+  if(type==="frag"){if(live(target)) await frag(u,target);} else smoke(u,target);
+}
+async function tGroup(u,followers,to,sprint){
+  spendAct(u);pay(u.side,1,u);
+  for(const f of followers){f.acts++;if(f.ow)f.ow=false;f.moved=true;if(sprint)f.sprinted=true;}
+  u.moved=true;if(sprint)u.sprinted=true;
+  log(`${nm(u)} leads a Group ${sprint?"Sprint":"Move"} with ${followers.map(nm).join(" and ")||"nobody"} (1 Pluck).`);
+  coach("group","Group Movement (p.25): a Leader spends 1 Pluck to move itself and X friends within Y inches. It's one Activation from the card, but it counts as a Task for everyone who moves.");
+  const v={x:to.x-u.x,y:to.y-u.y};
+  for(const m of [u,...followers]){
+    if(!live(m)||m.gob) continue;
+    const kind=sprint?"sprint":"move",allow=allowOf(m,kind);
+    if(m.prone&&!sprint) m.prone=false;
+    const dest=reach(m,m,{x:m.x+v.x,y:m.y+v.y},allow,{noContact:sprint});
+    if(dest) await doMove(m,dest,kind);
+  }
+}
+async function tRegroup(u){
+  G.used=G.allowed=G.card;u.acts++;
+  gain(u.side,G.card,`${u.name} Regroups and the card is revealed: a ${G.card}`);
+  coach("regroup","Regroup (p.25): before using a new card, a Leader can give up the whole card. It's revealed and you gain that much Pluck.");
+  G.regrouped=true;
+}
+async function tSteady(u){
+  spendAct(u);u.steady=1;u.steadyKeep=true;
+  log(`${nm(u)} Steadies: 1 Pluck saved for its next Task.`);
+  coach("steady","Steady (p.25): +1 Pluck to spend on this rhyfler's next Task, say a Charge or raising a roll. It's lost if that Task doesn't use it.");
+}
+async function tRecover(u,stand){
+  spendAct(u);u.gob=false;if(stand)u.prone=false;
+  log(`${nm(u)} Recovers${stand?" and stands up":", staying Prone"}.`);
+  render();
+}
+async function tTend(u,f){
+  spendAct(u);
+  const a=Math.atan2(u.y-f.y,u.x-f.x);
+  for(const dd of [1,1.2]){const p={x:f.x+Math.cos(a)*dd,y:f.y+Math.sin(a)*dd};if(dist(u,p)<=1.05&&validEnd(u,p)){setPos(u,p);break;}}
+  const r=d6();
+  log(`${nm(u)} tends to ${nm(f)}. <b>Tend Wounded:</b> roll 1 die on the chart (p.25). ${diceTxt({d:[r],side:u.side})}`);
+  tray(u.side,{d:[r]},`Tend Wounded chart: 1 die <span class="pg">p.25</span>`,`${esc(u.name)} tends ${esc(f.name)}: higher is better`);
+  trayRes(u.side,`${r}: ${["","out for good","can't fight on","flesh wound","back, Gobsmacked","back, Gobsmacked","back, Ready"][r]}`,r>=4);
+  coach("tend","Tend Wounded (p.25): move 1″ to an Out of Action friend and roll a die. 4–6 gets them back up and gains 1 Pluck. 1 means they're out for good.");
+  if(r===6){f.ooa=false;f.prone=true;log(`I'm Good, I'm Good! ${nm(f)} is back, Ready (still Prone).`);}
+  else if(r>=4){f.ooa=false;f.gob=true;f.prone=true;log(`I Need a Second! ${nm(f)} is back but Gobsmacked.`);}
+  else if(r===3){f.ooa=false;f.prone=true;f.flesh=true;log(`Just a Flesh Wound! ${nm(f)} is back, but can do only one Task a round, and if it goes down again it's gone.`);}
+  else if(r===2){f.killed=true;f.incap=true;log(`Don't Leave Me Out Here! ${nm(f)} is bandaged but can't fight on.`);}
+  else {f.out=true;f.killed=true;log(`It's Up to the Ancestors Now… ${nm(f)} is carried off.`);}
+  if(r>=4) gain(u.side,1,"Tend Wounded rolled 4–6");
+  render();
+}
+
+// ---------- The computer's patrol ----------
+function aiPos(u,p,prone){
+  let danger=0,shot=0;
+  for(const e of foesOf(u)){
+    if(e.gob) continue;
+    const m=rangedMods(e,u,{tp:p,tProne:prone});
+    if(m.tn!=null) danger+=hitP(m.tn)*(m.band<=3?1:.6)*(e.ow?1.25:1);
+    if(!isEngaged(e)){const s=rangedMods(u,e,{ap:p,aProne:prone});if(s.tn!=null)shot=Math.max(shot,hitP(s.tn));}
+  }
+  // the well matters more as the game goes on, and more again when they're behind
+  const dw=dist(p,WELL),urge=.15*(G.turn-1)+(G.deck.length<=3?.35:0)+(G.vp.a<=G.vp.p?.2:0);
+  let v=(dw<=3?.45+urge:0)+(.45+urge)*(1-dw/17)+.8*shot-1.15*danger;
+  // head toward friends who can still be Tended
+  for(const f of unitsOf(u.side)) if(f!==u&&f.ooa&&!f.killed&&!f.out) v+=.35*Math.max(0,1-dist(p,f)/8);
+  return v;
+}
+function aiOptions(u,isFree){
+  const opts=[],owStay=u.ow?(G.deck.length<=3||G.vp.a<G.vp.p?.08:.3):0, // late in a Turn, or behind, they leave Overwatch to go for the well
+    add=(score,run,desc)=>opts.push({score:score+(Math.random()-.5)*.08-owStay,run,desc,u});
+  const canCombat=!u.combat||isFree;
+  if(u.gob){
+    const st=aiPos(u,u,false),pr=aiPos(u,u,true);
+    add(1.2,()=>tRecover(u,st>=pr-.05),"recover");
+    return opts;
+  }
+  if(isEngaged(u)){
+    if(canCombat){const t=engagedWith(u).sort((a,b)=>meleeMods(u,b).tn-meleeMods(u,a).tn)[0];add(1.1+hitP(meleeMods(u,t).tn),()=>tMelee(u,t,G.pluck.a>=3),"melee");}
+    return opts;
+  }
+  const here=aiPos(u,u,u.prone);
+  if(canCombat){
+    let best=null;
+    for(const e of foesOf(u)){if(isEngaged(e))continue;const m=rangedMods(u,e);if(m.tn!=null&&(!best||m.tn>best.m.tn))best={e,m};}
+    if(best){
+      const p=hitP(best.m.tn);
+      if(p>=.16) add(.3+1.6*p,()=>{
+        const sup=u.sup?unitsOf("a").filter(s=>s!==u&&live(s)&&s.sup&&!s.gob&&!s.combat&&!isEngaged(s)&&dist(s,u)<=5&&rangedMods(s,best.e).tn!=null):[];
+        const n=p<.6?Math.max(0,Math.min(sup.length,G.pluck.a-2,2)):0;
+        return tShoot(u,best.e,sup.slice(0,n));
+      },"shoot");
+    }
+    if(u.primed){
+      const t=foesOf(u).filter(e=>dist(u,e)<=10.5&&sight(u,e,u.prone,e.prone).los&&!engagedWith(e).length).sort((a,b)=>coverOf(u,b,b.prone)-coverOf(u,a,a.prone))[0];
+      if(t) add(.55+.15*coverOf(u,t,t.prone),()=>tThrow(u,"frag",t),"throw");
+    } else if(u.acts===0&&!isFree&&foesOf(u).some(e=>dist(u,e)<=9&&coverOf(u,e,e.prone)>=2&&coverOf(u,e,e.prone)<4)) add(.42,()=>tPrime(u),"prime");
+    // worth it even out of sight: an enemy that steps into view within 3 bands gets shot
+    if(!u.ow&&foesOf(u).some(e=>dist(u,e)-1<=3*u.w.r)) add(.28+(best?0:.12)-.25*Math.max(0,-here),()=>tOverwatch(u),"overwatch");
+    if(avail("a",u)>=1){
+      const t=foesOf(u).find(e=>(e.gob||e.prone)&&!u.prone&&!u.sprinted&&contactSpot(u,e,2*u.ma));
+      if(t) add(.6+hitP(meleeMods(u,t).tn)*.6,()=>tCharge(u,t),"charge");
+    }
+  }
+  const down=unitsOf("a").find(f=>f.ooa&&!f.killed&&!f.out&&dist(u,f)<=2.05);
+  if(down) add(.75,()=>tTend(u,down),"tend");
+  if(!u.sprinted&&!isFree){
+    // a Prone rhyfler can crawl, or give up 1″ to stand and move
+    let bm=null;
+    for(const [kind,allow] of u.prone?[["move",u.ma-1],["prone",u.ma/2]]:[["move",u.ma]])
+      for(let dx=-5;dx<=5;dx+=1)for(let dy=-5;dy<=5;dy+=1){
+        const p={x:u.x+dx,y:u.y+dy};
+        if(Math.hypot(dx,dy)>allow||!validEnd(u,p)||pathCost(u,u,p)>allow) continue;
+        for(const pr of kind==="prone"?[true]:[false,true]){
+          const s=aiPos(u,p,pr)-(pr?.05:0);
+          if(!bm||s>bm.s) bm={p,s,pr,kind};
+        }
+      }
+    if(bm&&bm.s-here>.06){
+      const g2=bm.s-here;
+      if(bm.kind==="prone") add(.15+g2,()=>tProne(u,bm.p),"crawl");
+      else add(.15+g2,()=>tMove(u,bm.p,{endProne:bm.pr}),"move");
+    }
+  }
+  return opts;
+}
+function aiChoose(units,isFree){
+  let best=null;
+  for(const u of units) for(const o of aiOptions(u,isFree)) if(!best||o.score>best.score) best=o;
+  // the first three Activations always get used if there's anything sensible to do
+  return best&&(best.score>.1||(G.used<3&&best.score>-.6))?best:null;
+}
+async function aiRound(){
+  await wait(600);
+  const leader=unitsOf("a").find(u=>u.lead&&live(u)&&!u.gob);
+  if(G.pluck.a<=1&&leader&&Math.random()<.5){await tRegroup(leader);render();return;}
+  while(!G.over){
+    if(G.free){
+      const u=G.free,o=aiChoose([u],true);
+      if(o){await wait(650);await o.run();endTask(u);render();continue;}
+      G.free=null;
+    }
+    const units=unitsOf("a").filter(u=>live(u)&&!u.killed&&u.acts<(u.flesh?1:2));
+    // pick the Task first, so they only ask for another Activation when they have a use for it
+    const o=G.used>=G.allowed&&G.allowed>=5?null:aiChoose(units,false);
+    if(!o){
+      if(G.used<G.allowed||G.allowed<5){
+        const idle=units.filter(u=>!u.gob);
+        log(idle.length&&idle.every(u=>u.ow)?"The Crusaders stay on Overwatch and end their round.":
+          !idle.length?"Nobody else can act: the Crusaders end their round.":"Nothing worth doing: the Crusaders end their round.");
+      }
+      break;
+    }
+    if(G.used>=G.allowed){
+      log(`They ask, “Do I have a ${ord(G.allowed+1)} Activation?”`);await wait(600);
+      if(G.card>G.allowed){G.allowed++;log("You say yes.");}else{log("You say no.");break;}
+    }
+    await wait(700);
+    await o.run();
+    endTask(o.u);
+    render();
+  }
+}
+
+// ---------- Rounds and Turns (pp.11–12) ----------
+function startTurn(){
+  G.turn++;
+  G.deck=[3,3,3,4,4,4,4,5,5,5];
+  for(let i=G.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[G.deck[i],G.deck[j]]=[G.deck[j],G.deck[i]];}
+  G.removed=G.deck.pop();
+  log(`Turn ${G.turn} of ${TURNS}`,"hd");
+  log("The Activation Deck is shuffled and one card is set aside face down.");
+  coach("deck","The Activation Deck (p.11): three 3s, four 4s and three 5s. One card is removed unseen each Turn, and a Turn ends when the deck runs out.");
+  render();
+}
+async function endTurn(){
+  log(`End of Turn ${G.turn}`,"hd");
+  log(`The card set aside was a ${G.removed}. This mission doesn't use it.`);
+  coach("removed","Missions can use the removed card at the end of the Turn for an event (p.12). This one doesn't.");
+  if(G.smoke.length){G.smoke=[];log("The smoke clears.");}
+  const near=s=>unitsOf(s).filter(u=>live(u)&&!u.gob&&!u.killed&&dist(u,WELL)<=3).length;
+  const np=near("p"),na=near("a");
+  if(np>na){G.vp.p++;log(`You hold the well (${np} against ${na}): 1 point to you.`,"big");}
+  else if(na>np){G.vp.a++;log(`The Crusaders hold the well (${na} against ${np}): 1 point to them.`,"big");}
+  else log(`Nobody holds the well (${np} each).`);
+  coach("well","The well: at the end of each Turn, whoever has more Ready rhyflers within 3″ of it scores 1 point.");
+  if(G.turn>=TURNS) G.over=true;
+  render();
+}
+async function playRound(side){
+  G.round++;G.active=side;G.card=G.deck.pop();G.used=0;G.allowed=3;G.free=null;G.regrouped=false;
+  for(const u of unitsOf(side)){u.acts=0;u.combat=false;u.moved=false;u.sprinted=false;}
+  log(`Round ${G.round} · ${side==="p"?"your round":"the Crusaders' round"}`,"hd");
+  if(side==="p"){
+    log("The Crusaders draw a card for you and keep it hidden. You have at least 3 Activations.");
+    coach("round","Your round (p.11): give out Activations one at a time. Each rhyfler can take two Tasks a round, but only one can be a Combat Task (marked ★). After the third, ask if there's a 4th, then a 5th.");
+  } else {
+    log(`You draw the Crusaders' card: a <b>${G.card}</b>. They don't know it yet.`);
+    coach("their","In their round you hold the card. They'll ask for a 4th Activation, and maybe a 5th. Your rhyflers can still interrupt them with Overwatch and Snapshots.");
+  }
+  render();
+  if(side==="p") await new Promise(res=>{G.endRound=res;render();});
+  else{
+    await aiRound();
+    // a patrol that sits out more than 3 rounds in a row gives up the field
+    G.idle=G.used===0?(G.idle||0)+1:0;
+    if(G.idle>3&&!G.over){G.conceded=true;G.over=true;log("The Crusaders have done nothing for 4 rounds in a row. They give up and fall back.","big");}
+    else if(G.idle===3) log("The Crusaders have sat out 3 rounds in a row. One more and they give up.");
+  }
+  G.endRound=null;G.free=null;G.mode=null;
+  if(!G.regrouped) log(`The card is revealed: a ${G.card}.`);
+  G.active=null;render();
+}
+async function battle(){
+  G.started=true;
+  log("The battle begins","hd");
+  log("You set up the table and deployed first, so you're the active commander. The Crusaders draw your first card.");
+  coach("start","Click one of your rhyflers (navy) to see what it can do. The Tasks table follows the Player's Aid. ★ marks a Combat Task.");
+  const g=G;let side="p";
+  try{
+    while(!G.over){
+      if(!G.deck.length){if(G.turn) await endTurn();if(G.over)break;startTurn();}
+      await playRound(side);
+      if(G!==g) return;
+      checkWipe();
+      side=other(side);
+    }
+  }catch(err){if(err.message==="stale")return;throw err;}
+  if(G===g) finish();
+}
+function finish(){
+  const lostP=unitsOf("p").filter(u=>!live(u)||u.killed).length,lostA=unitsOf("a").filter(u=>!live(u)||u.killed).length;
+  const sp=G.vp.p+lostA,sa=G.vp.a+lostP;
+  log("The battle is over","hd");
+  log(`Well points: you ${G.vp.p}, them ${G.vp.a}. Enemies down: you took ${lostA}, they took ${lostP}.`);
+  G.result={sp,sa,txt:G.conceded?"Victory for the Coftyrans":sp>sa?"Victory for the Coftyrans":sa>sp?"Victory for the Crusaders":"A draw"};
+  if(G.conceded) log("The Crusaders gave up the field, so the win is yours whatever the score.");
+  log(`${G.result.txt}: ${sp} to ${sa}.`,"big");
+  G.active=null;G.mode=null;render();
+}
+
+// ---------- Your orders ----------
+const TASKS=[
+  {id:"move",name:"Standard Move",pg:"21",eff:u=>u.prone?`Give up 1″ to stand, then move up to ${u.ma-1}″. May end Engaged.`:`Move up to ${u.ma}″. May end Engaged.`},
+  {id:"sprint",name:"Sprint",pg:"21",eff:u=>`Up to ${2*u.ma}″. Can't end in contact. Shots at you −2, no Reactions.`},
+  {id:"prone",name:"Prone Movement",pg:"21",eff:u=>`Crawl up to ${u.ma/2}″.`},
+  {id:"disengage",name:"Disengage",pg:"21",eff:()=>"Skill check to break away, then move."},
+  {id:"shoot",name:"Ranged Attack",combat:1,pg:"14",eff:u=>`${u.w.n}: Range Band ${u.w.r}″, −1 per band past the first.`},
+  {id:"charge",name:"Charge",combat:1,pg:"23",eff:u=>`1 Pluck. Up to ${2*u.ma}″ into contact, then Melee.`},
+  {id:"melee",name:"Melee Attack",combat:1,pg:"17",eff:()=>"Skill check, then Might against Toughness."},
+  {id:"ow",name:"Overwatch",combat:1,pg:"23",eff:()=>"Shoot first at an enemy that moves or attacks within 3 Range Bands."},
+  {id:"prime",name:"Prime Explosive",pg:"23",eff:u=>u.primed?"Make the grenade safe again.":"Arm a grenade to throw with a later Task."},
+  {id:"throw",name:"Throw Grenade",combat:1,pg:"22",eff:()=>"Frag at an enemy or smoke at a spot, up to 10″."},
+  {id:"group",name:"Group Movement",pg:"25",eff:u=>`1 Pluck. Up to ${u.lead?.[0]} friends within ${u.lead?.[1]}″ move with the Leader.`},
+  {id:"regroup",name:"Regroup",pg:"25",eff:()=>"Uses the whole card: reveal it and gain that much Pluck."},
+  {id:"steady",name:"Steady",pg:"25",eff:()=>"+1 Pluck for this rhyfler's next Task."},
+  {id:"recover",name:"Recover",pg:"25",eff:()=>"Remove Gobsmacked. May stand."},
+  {id:"tend",name:"Tend Wounded",pg:"25",eff:()=>"Move 1″ to an Out of Action friend and roll."},
+];
+// reasons that just mean "not in this situation": those rows are left out of the table
+const NA=new Set(["Not Prone","Not Engaged","Not Gobsmacked","No downed friend within 2″","Prime Explosive first"]);
+const myRound=()=>G.active==="p"&&G.endRound&&!G.over;
+// Reasons that stop every Task at once: shown once above the table, not on each row
+function blockAll(u){
+  if(!myRound()) return "Wait for your round";
+  if(!live(u)) return "Out of Action";
+  if(u.killed) return "Can't fight on";
+  const free=G.free===u;
+  if(G.free&&!free) return `${G.free.name} takes the free Activation first`;
+  if(!free){
+    if(G.used>=G.allowed) return `Ask for another Activation to give ${u.name} a Task`;
+    if(u.acts>=(u.flesh?1:2)) return u.flesh?`${u.name} has a flesh wound: one Task a round`:`${u.name} has done two Tasks this round`;
+  }
+  return "";
+}
+const whyNot=(u,id)=>blockAll(u)||taskWhy(u,id);
+function taskWhy(u,id){
+  const free=G.free===u;
+  if(id==="regroup"){
+    if(!u.lead) return "Leaders only";
+    if(G.used>0) return "Only before the card's first Activation";
+    if(u.gob) return "Gobsmacked";
+    return "";
+  }
+  const T=TASKS.find(t=>t.id===id);
+  if(T.combat&&u.combat&&!free) return "Combat Task already used";
+  if(u.gob&&id!=="prone"&&id!=="recover") return "Gobsmacked: Recover first";
+  if(id==="recover") return u.gob?"":"Not Gobsmacked";
+  const eng=isEngaged(u);
+  if(eng&&!["melee","disengage","steady","prime"].includes(id)) return "Engaged: Melee or Disengage";
+  if(!eng&&(id==="melee"||id==="disengage")) return "Not Engaged";
+  if(id==="move"&&u.sprinted) return "Sprinted this round";
+  if(id==="sprint"){if(u.prone)return "Prone: crawl or stand first";if(u.moved)return "Already moved this round";}
+  if(id==="prone"&&!u.prone) return "Not Prone";
+  if(id==="charge"){if(avail("p",u)<1)return "Needs 1 Pluck";if(u.prone)return "Prone: stand first";if(u.sprinted)return "Sprinted this round";}
+  if(id==="ow"&&u.ow) return "Already on Overwatch";
+  if(id==="throw"&&!u.primed) return "Prime Explosive first";
+  if(id==="group"){if(!u.lead)return "Leaders only";if(avail("p",u)<1)return "Needs 1 Pluck";if(u.sprinted)return "Sprinted this round";}
+  if(id==="steady"&&u.steady) return "Already Steady";
+  if(id==="tend"&&!unitsOf("p").some(f=>f.ooa&&!f.killed&&!f.out&&dist(u,f)<=2.05)) return "No downed friend within 2″";
+  if(id==="shoot"&&!foesOf(u).some(e=>!isEngaged(e)&&rangedMods(u,e).tn!=null)) return "No enemy in sight";
+  return "";
+}
+function selUnit(){return G.units.find(u=>u.id===G.sel);}
+function startTask(id){
+  const u=selUnit();if(!u||whyNot(u,id)||G.busy) return;
+  if(id==="ow") return run(u,()=>tOverwatch(u));
+  if(id==="prime") return run(u,()=>tPrime(u));
+  if(id==="steady") return run(u,()=>tSteady(u));
+  if(id==="regroup") return run(u,async()=>{await tRegroup(u);});
+  G.mode={id,u,endProne:false,stand:false,powerful:false,type:"frag",picked:[],sprint:false,support:new Set()};
+  if(id==="melee"){const e=engagedWith(u);if(e.length===1)G.mode.target=e[0];}
+  render();
+}
+async function run(u,fn){
+  G.busy=true;G.mode=null;G.hl=null;render();
+  const g=G;
+  try{await fn();}catch(err){if(err.message==="stale"||G!==g)return;console.error(err);log("Something went wrong: "+esc(err.message));}
+  endTask(u);
+  G.busy=false;
+  if(G.regrouped||G.over){G.endRound&&G.endRound();return;}
+  if(G.free&&!live(G.free)) G.free=null;
+  if(G.used>=G.allowed&&G.allowed>=5&&!G.free){log("That was the 5th Activation, the most a card can give.");G.endRound&&G.endRound();return;}
+  render();
+}
+function askMore(){
+  if(G.busy||!myRound()) return;
+  log(`You ask, “Do I have a ${ord(G.allowed+1)} Activation?”`);
+  if(G.card>G.allowed){G.allowed++;log("They say yes.");render();}
+  else{log("They say no.");G.endRound();}
+}
+function endMyRound(){if(G.busy||!myRound())return;if(G.used<G.allowed)log(`You end your round with ${G.allowed-G.used} Activation${G.allowed-G.used>1?"s":""} unused.`);G.endRound();}
+
+// ---------- Board clicks ----------
+const field=$("#field");
+function svgPt(ev){const p=field.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(field.getScreenCTM().inverse());return {x:q.x,y:q.y};}
+function unitAt(p){let best=null;for(const u of G.units){if(u.out)continue;const d=dist(u,p);if(d<=.65&&(!best||d<best.d))best={u,d};}return best&&best.u;}
+let hover=null,touchPreview=null;
+field.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;hover=svgPt(e);renderOverlay();});
+field.addEventListener("pointerleave",()=>{hover=null;renderOverlay();});
+field.addEventListener("click",e=>{
+  if(!G.started||G.busy||G.ask) return;
+  const p=svgPt(e),hit=unitAt(p),M=G.mode;
+  const touch=e.pointerType&&e.pointerType!=="mouse";
+  if(!M){
+    if(hit){G.sel=hit.id;render();}
+    return;
+  }
+  const u=M.u,prev=preview(p);
+  if(!prev||!prev.ok){
+    if(hit&&hit.side==="p"&&!["group","tend"].includes(M.id)&&hit!==u){G.mode=null;G.sel=hit.id;render();}
+    else if(prev&&prev.msg){M.msg=prev.msg;renderOrders();}
+    return;
+  }
+  // on a touch screen the first tap previews, the second confirms
+  if(touch&&prev.dest&&(!touchPreview||dist(touchPreview,p)>.8)){touchPreview=p;hover=p;renderOverlay();return;}
+  touchPreview=null;if(touch)hover=null;
+  prev.go();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&G&&G.mode&&!G.busy){G.mode=null;render();}});
+
+// What clicking at p would do in the current mode: {ok, dest?, line?, label, go}
+function preview(p){
+  const M=G.mode;if(!M) return null;
+  const u=M.u,hit=unitAt(p);
+  const moveTo=(kind,o={})=>{
+    const allow=allowOf(u,kind);
+    if(hit&&hit===u&&kind==="move") return {ok:true,dest:{x:u.x,y:u.y},label:"stay here",go:()=>run(u,()=>tMove(u,{x:u.x,y:u.y},{endProne:M.endProne}))};
+    let dest=null;
+    if(hit&&hit.side!==u.side&&kind==="move"){dest=contactSpot(u,hit,allow);if(!dest)return {ok:false,msg:`Can't reach ${hit.name}.`};}
+    else dest=reach(u,u,p,allow,o);
+    if(!dest||dist(dest,u)<.05) return {ok:false,msg:"Can't move there."};
+    const c=pathCost(u,u,dest);
+    return {ok:true,dest,label:`${c.toFixed(1)}″ of ${allow}″`};
+  };
+  switch(M.id){
+    case "move":{const r=moveTo("move");if(r.ok&&!r.go)r.go=()=>run(u,()=>tMove(u,r.dest,{endProne:M.endProne}));return r;}
+    case "sprint":{const r=moveTo("sprint",{noContact:true});if(r.ok)r.go=()=>run(u,()=>tSprint(u,r.dest,{endProne:M.endProne}));return r;}
+    case "prone":{const r=moveTo("prone");if(r.ok)r.go=()=>run(u,()=>tProne(u,r.dest,{stand:M.stand}));return r;}
+    case "disengage":{
+      const r=moveTo("disengage");
+      if(r.ok&&engagedWith(u).some(e=>dist(e,r.dest)<1.2))return {ok:false,msg:"Move away from the enemy."};
+      if(r.ok)r.go=()=>run(u,()=>tDisengage(u,r.dest));return r;}
+    case "shoot":{
+      if(!hit||hit.side===u.side||!live(hit)) return {ok:false,msg:"Click an enemy in sight."};
+      if(isEngaged(hit)) return {ok:false,msg:"Engaged rhyflers can't be shot."};
+      const m=rangedMods(u,hit);
+      if(m.tn==null) return {ok:false,line:[u,hit],label:"no sight",msg:`No shot: ${m.why}.`};
+      return {ok:true,line:[u,hit],label:`needs ${m.tn} · ${pct(hitP(m.tn))}`,go:()=>{M.target=hit;M.support=new Set();renderOrders();}};
+    }
+    case "charge":{
+      if(!hit||hit.side===u.side||!live(hit)) return {ok:false,msg:"Click an enemy to Charge."};
+      const dest=contactSpot(u,hit,2*u.ma);
+      if(!dest) return {ok:false,msg:`Can't reach ${hit.name}.`};
+      return {ok:true,dest,label:`melee needs ${meleeMods({...u,...dest},hit).tn}`,go:()=>run(u,()=>tCharge(u,hit))};
+    }
+    case "melee":{
+      if(!hit||!engaged(u,hit)) return {ok:false,msg:"Click an enemy in contact."};
+      return {ok:true,line:[u,hit],label:`needs ${meleeMods(u,hit,{powerful:M.powerful}).tn}`,go:()=>{M.target=hit;renderOrders();}};
+    }
+    case "throw":{
+      if(M.type==="frag"){
+        if(!hit||hit.side===u.side||!live(hit)) return {ok:false,msg:"Click an enemy within 10″."};
+        if(dist(u,hit)>10.5) return {ok:false,msg:"More than 10″ away."};
+        if(!sight(u,hit,u.prone,hit.prone).los) return {ok:false,msg:"You need to see the target."};
+        return {ok:true,line:[u,hit],label:"frag",go:()=>run(u,()=>tThrow(u,"frag",hit))};
+      }
+      if(dist(u,p)>10.5) return {ok:false,msg:"More than 10″ away."};
+      return {ok:true,line:[u,p],label:"smoke",go:()=>run(u,()=>tThrow(u,"smoke",{x:p.x,y:p.y}))};
+    }
+    case "tend":{
+      if(!hit||hit.side!=="p"||!hit.ooa||hit.killed) return {ok:false,msg:"Click an Out of Action friend within 2″."};
+      if(dist(u,hit)>2.05) return {ok:false,msg:"Too far: 1″ move into contact."};
+      return {ok:true,line:[u,hit],label:"tend",go:()=>run(u,()=>tTend(u,hit))};
+    }
+    case "group":{
+      if(hit&&hit.side==="p"&&hit!==u){
+        const i=M.picked.indexOf(hit);
+        if(i<0&&(dist(u,hit)>u.lead[1]+1||!live(hit)||hit.gob||isEngaged(hit)||hit.acts>=2||(M.sprint&&hit.moved))) return {ok:false,msg:`${hit.name} can't join: it must be Ready, free and within ${u.lead[1]}″.`};
+        if(i<0&&M.picked.length>=u.lead[0]) return {ok:false,msg:`Up to ${u.lead[0]} friends.`};
+        return {ok:true,label:i<0?"add":"remove",go:()=>{i<0?M.picked.push(hit):M.picked.splice(i,1);renderOrders();renderOverlay();}};
+      }
+      const r=moveTo(M.sprint?"sprint":"move",{noContact:M.sprint});
+      if(r.ok)r.go=()=>run(u,()=>tGroup(u,[...M.picked],r.dest,M.sprint));
+      return r;
+    }
+  }
+  return null;
+}
+
+// ---------- Drawing ----------
+const NS="http://www.w3.org/2000/svg";
+function svg(tag,attrs,parent){const el=document.createElementNS(NS,tag);for(const k in attrs)el.setAttribute(k,attrs[k]);if(parent)parent.appendChild(el);return el;}
+let L={};
+function drawField(){
+  field.innerHTML="";
+  const g=svg("g",{},field);
+  for(let i=6;i<24;i+=6){svg("line",{x1:i,y1:0,x2:i,y2:24,class:"gridl"},g);svg("line",{x1:0,y1:i,x2:24,y2:i,class:"gridl"},g);}
+  svg("line",{x1:0,y1:4,x2:24,y2:4,class:"zone"},g);svg("line",{x1:0,y1:20,x2:24,y2:20,class:"zone"},g);
+  svg("circle",{cx:WELL.x,cy:WELL.y,r:3.5,class:"wellr"},g); // 3″ plus a base
+  for(const T of TERRAIN){
+    if(T.t==="woods"){
+      svg("rect",{x:T.x,y:T.y,width:T.w,height:T.h,rx:1.2,class:"woods"},g);
+      for(let i=0;i<7;i++){const cx=T.x+.8+((i*1.7)%(T.w-1.4)),cy=T.y+.8+((i*2.3)%(T.h-1.4));svg("circle",{cx,cy,r:.42,class:"tree"},g);}
+    } else if(T.t==="building"){
+      svg("rect",{x:T.x,y:T.y,width:T.w,height:T.h,class:"bldg"},g);
+      for(let i=.5;i<T.w+T.h;i+=.6){const x1=T.x+Math.min(i,T.w),y1=T.y+Math.max(0,i-T.w),x2=T.x+Math.max(0,i-T.h),y2=T.y+Math.min(i,T.h);svg("line",{x1,y1,x2,y2,class:"bldg-h"},g);}
+      svg("text",{x:T.x+T.w/2,y:T.y+T.h/2+.15,"text-anchor":"middle",class:"tlabel"},g).textContent="barn";
+    } else if(T.t==="wall") svg("rect",{x:T.x,y:T.y,width:T.w,height:T.h,rx:.08,class:"wall"},g);
+    else svg("line",{x1:T.x,y1:T.y+T.h/2,x2:T.x+T.w,y2:T.y+T.h/2,class:"fence"},g);
+  }
+  svg("circle",{cx:WELL.x,cy:WELL.y,r:.45,class:"well"},g);
+  L.smoke=svg("g",{},field);
+  L.rings=svg("g",{},field);
+  L.under=svg("g",{},field);
+  L.models=svg("g",{},field);
+  L.over=svg("g",{},field);
+  L.m={};
+  for(const u of G.units){
+    const m=svg("g",{class:"m "+u.side},L.models);
+    m.innerHTML=`<ellipse class="base" rx=".5" ry=".5"/><line class="cross" x1="-.3" y1="-.3" x2=".3" y2=".3" visibility="hidden"/><text>${u.ini}</text><text class="badge" y="-.78"></text><g class="pips"></g>`;
+    L.m[u.id]=m;
+  }
+}
+function renderBoard(){
+  L.smoke.innerHTML="";
+  for(const s of G.smoke) svg("circle",{cx:s.x,cy:s.y,r:s.r,class:"smoke"},L.smoke);
+  if(G.blast) svg("circle",{cx:G.blast.x,cy:G.blast.y,r:G.blast.r,class:"blast"},L.smoke);
+  for(const u of G.units){
+    const m=L.m[u.id];
+    m.style.transform=`translate(${u.x}px,${u.y}px)`;
+    m.style.display=u.out?"none":"";
+    m.classList.toggle("down",!live(u)||u.killed);
+    m.querySelector(".base").setAttribute("ry",u.prone?.34:.5);
+    m.querySelector(".cross").setAttribute("visibility",!live(u)||u.killed?"visible":"hidden");
+    const b=[u.ow&&"OW",u.gob&&"G",u.primed&&"!",u.steady&&"+1"].filter(Boolean).join(" ");
+    const bt=m.querySelector(".badge");bt.textContent=b;
+    const pips=m.querySelector(".pips");pips.innerHTML="";
+    if(G.active===u.side&&u.side==="p"&&live(u)) for(let i=0;i<(u.flesh?1:2);i++) svg("circle",{cx:(i-.5*((u.flesh?1:2)-1))*.32,cy:.78,r:.1,class:"pip"+(i<u.acts?" used":"")},pips);
+  }
+  L.under.innerHTML="";
+  const s=selUnit();
+  if(s&&live(s)) svg("circle",{cx:s.x,cy:s.y,r:.78,class:"selring"},L.under);
+  renderOverlay();
+}
+function renderOverlay(){
+  if(!L.over) return;
+  L.over.innerHTML="";L.rings.innerHTML="";
+  const H=G.hl;
+  if(H){
+    if(H.path){svg("line",{x1:H.path[0].x,y1:H.path[0].y,x2:H.path[1].x,y2:H.path[1].y,class:"path "+H.mover.side},L.over);svg("circle",{cx:H.path[1].x,cy:H.path[1].y,r:.5,class:"ghost "+H.mover.side},L.over);}
+    if(H.line) svg("line",{x1:H.line[0].x,y1:H.line[0].y,x2:H.line[1].x,y2:H.line[1].y,class:"path "+H.line[0].side},L.over);
+    if(H.at) svg("circle",{cx:H.at.x,cy:H.at.y,r:.18,class:"hitpt"},L.over);
+  }
+  const M=G.mode;if(!M||G.busy) return;
+  const u=M.u,U=L.rings;
+  const ring=r=>svg("circle",{cx:u.x,cy:u.y,r,class:"reach"},U);
+  if(["move","sprint","prone","disengage","group"].includes(M.id)) ring(allowOf(u,M.id==="group"?(M.sprint?"sprint":"move"):M.id));
+  if(M.id==="charge") ring(2*u.ma);
+  if(M.id==="throw") ring(10.5);
+  if(M.id==="shoot") for(let k=1;k<=3;k++){svg("circle",{cx:u.x,cy:u.y,r:u.w.r*k+1,class:"band"},U);svg("text",{x:u.x,y:u.y-u.w.r*k-1-.12,"text-anchor":"middle",class:"bandl"},U).textContent=k===1?"no penalty":"−"+(k-1);}
+  if(M.id==="group"){
+    svg("circle",{cx:u.x,cy:u.y,r:u.lead[1]+1,class:"band"},U);
+    for(const f of M.picked) svg("circle",{cx:f.x,cy:f.y,r:.75,class:"pickring"},L.over);
+  }
+  if(M.target) svg("line",{x1:u.x,y1:u.y,x2:M.target.x,y2:M.target.y,class:"path"},L.over);
+  if(!hover) return;
+  const pv=preview(hover);if(!pv) return;
+  if(pv.dest){
+    svg("line",{x1:u.x,y1:u.y,x2:pv.dest.x,y2:pv.dest.y,class:"path"+(pv.ok?"":" bad")},L.over);
+    svg("circle",{cx:pv.dest.x,cy:pv.dest.y,r:.5,class:"ghost"},L.over);
+    if(M.id==="group"&&pv.ok) for(const f of M.picked){const d=reach(f,f,{x:f.x+pv.dest.x-u.x,y:f.y+pv.dest.y-u.y},allowOf(f,M.sprint?"sprint":"move"),{noContact:M.sprint});if(d)svg("circle",{cx:d.x,cy:d.y,r:.5,class:"ghost"},L.over);}
+  }
+  if(pv.line) svg("line",{x1:pv.line[0].x,y1:pv.line[0].y,x2:pv.line[1].x,y2:pv.line[1].y,class:"path"+(pv.ok?"":" bad")},L.over);
+  const lbl=pv.label||(pv.ok?"":pv.msg);
+  if(lbl){const t=svg("text",{x:Math.min(22.5,Math.max(1.5,hover.x)),y:Math.max(.8,hover.y-.9),"text-anchor":"middle",class:"tip"},L.over);t.textContent=lbl;}
+}
+function renderBar(){
+  const pip=n=>"●".repeat(Math.max(0,Math.min(n,12)))+(n>12?"+":"");
+  let act="";
+  if(G.active==="p") act=`Activations: <b>${G.used}</b> of ${G.allowed}${G.allowed<5?"+?":""}`;
+  else if(G.active==="a") act=`Their card: <b>${G.card}</b> · used ${G.used}`;
+  $("#bar").innerHTML=G.started?`
+    <span><b>Turn</b> ${G.turn} of ${TURNS} · <b>Round</b> ${G.round} · ${G.result?"<b>Battle over</b>":G.active==="p"?"<b class='p'>your round</b>":G.active==="a"?"<b class='a'>Crusaders' round</b>":""}</span>
+    <span>${act}</span><span><b>Deck</b> ${G.deck.length} left</span>
+    <span><b>Pluck</b> <span class="p pips" title="${G.pluck.p}">${pip(G.pluck.p)||"0"}</span> you · <span class="a pips" title="${G.pluck.a}">${pip(G.pluck.a)||"0"}</span> them</span>
+    <span><b>Well</b> ${G.vp.p}–${G.vp.a}</span>
+    <span class="opts"><label><input type="checkbox" id="coachT" ${coachOn?"checked":""}> rule notes</label><label><input type="checkbox" id="fastT" ${fast?"checked":""}> quick</label><button class="lnk" id="restart">start again</button></span>`
+    :`<span class="note">Read the briefing, or skip it and go straight to the battle. Page numbers point to the Core Rules.</span>`;
+}
+function statusTxt(u){
+  if(u.out) return "carried off";
+  if(u.incap) return "bandaged, out of the fight";
+  if(u.killed) return u.ooa?"Killed":"can't fight on";
+  if(u.ooa) return "Out of Action";
+  const s=[u.gob?"Gobsmacked":"Ready"];
+  if(u.prone&&!u.gob) s.push("Prone");
+  if(isEngaged(u)) s.push("Engaged");
+  if(u.ow) s.push("Overwatch");
+  if(u.primed) s.push("grenade Primed");
+  if(u.flesh) s.push("flesh wound");
+  return s.join(", ");
+}
+function ucard(u){
+  const tasks=G.active===u.side&&live(u)?` · ${u.acts} of ${u.flesh?1:2} Tasks${u.combat?", Combat used":""}`:"";
+  return `<div class="ucard ${u.side}"><div class="nm">${esc(u.name)} <span class="note">${SIDE[u.side].slice(0,-1)} ${u.role}</span></div>
+    <div class="stat">Sk ${u.sk} · Mt ${u.mt} · MA ${u.ma} · T ${u.t} · ${u.w.n} R${u.w.r} Sn ${sgn(u.w.sn)}${u.sup?" · Support":""}${u.lead?` · Leader (${u.lead.join("/")})`:""}</div>
+    <div class="st">${statusTxt(u)}${tasks}${u.steady?" · 1 Pluck from Steady":""}</div></div>`;
+}
+function rosterHTML(){
+  const col=s=>unitsOf(s).map(u=>`<div class="${live(u)&&!u.killed?"":"gone"}">${s==="p"?`<button data-sel="${u.id}" class="p">${esc(u.name)}</button>`:`<span class="a"><b>${esc(u.name)}</b></span>`}<span class="sts">${statusTxt(u)}${G.active===s&&live(u)&&s==="p"?` · ${u.acts}/${u.flesh?1:2}`:""}</span></div>`).join("");
+  return `<div class="roster"><div style="display:block;border:0">${col("p")}</div><div style="display:block;border:0">${col("a")}</div></div>`;
+}
+function renderOrders(){
+  const el=$("#orders");
+  if(!G.started){el.innerHTML=briefingHTML();return;}
+  if(G.result){
+    el.innerHTML=`<div class="sec-h"><h2>${G.result.txt}</h2><span class="ref">${G.result.sp} to ${G.result.sa}</span></div>
+      <p>${G.conceded?"The Crusaders gave up the field after sitting out 4 rounds in a row, so the win is yours.":"The final score is well points plus one for every enemy Out of Action."} The field notes above go over every roll.</p>${rosterHTML()}
+      <div class="roll-h"><button class="btn primary" id="again">Fight again</button><button class="btn" id="rebrief">Read the briefing</button></div>`;
+    return;
+  }
+  const u=selUnit(),M=G.mode;
+  let h=`<div class="sec-h"><h2>${G.active==="p"?"Your orders":G.active==="a"?"The Crusaders are moving":"Orders"}</h2><span class="ref">Tasks pp.21–25</span></div>`;
+  h+=rosterHTML();
+  if(G.active==="p"&&myRound()&&!G.busy){
+    if(G.free) h+=`<p class="instr">Free Activation for ${nm(G.free)}: one more Task right now, and it can be a second Combat Task. <button class="lnk" id="skipFree">skip it</button></p>`;
+    else if(G.used>=G.allowed) h+=`<p class="instr">You've used ${G.used} Activations.</p><div class="roll-h"><button class="btn primary" id="more">Ask for a ${ord(G.allowed+1)} Activation</button><button class="btn" id="endR">End round</button></div>`;
+    else h+=`<p class="instr">${G.used} of ${G.allowed} Activations used${G.allowed===3?" (you may get up to 5)":""}. ${u?"":"Click one of your rhyflers."} <button class="lnk" id="endR">end round</button></p>`;
+  }
+  if(u){
+    h+=ucard(u);
+    if(u.side==="p"&&M&&M.u===u) h+=modeHTML(M);
+    else if(u.side==="p"&&G.active==="p"&&live(u)&&!u.killed&&!G.busy&&blockAll(u)) h+=`<p class="note">${esc(blockAll(u))}.</p>`;
+    else if(u.side==="p"&&G.active==="p"&&live(u)&&!u.killed&&!G.busy){
+      h+=`<table class="t tasks"><thead><tr><th>Task</th><th>Effect</th></tr></thead><tbody>`;
+      for(const T of TASKS){
+        if(T.id==="group"||T.id==="regroup") if(!u.lead) continue;
+        const why=taskWhy(u,T.id);
+        if(NA.has(why)) continue;
+        h+=`<tr class="${why?"off":""}"><td><button class="lnk" data-task="${T.id}" ${why?"disabled":""}>${T.combat?'<span class="star">★</span>':""}${T.name}</button> <span class="pg">p.${T.pg}</span></td><td>${T.eff(u)}${why?` <span class="why">${why}.</span>`:""}</td></tr>`;
+      }
+      h+=`</tbody></table>`;
+    }
+  }
+  el.innerHTML=h;
+}
+function modeHTML(M){
+  const u=M.u,name=TASKS.find(t=>t.id===M.id).name;
+  let h=`<div class="sec-h"><h2>${name}</h2><button class="lnk" id="cancel">cancel</button></div>`;
+  const tip=G.started&&matchMedia("(pointer:coarse)").matches?" Tap once to see it, again to confirm.":"";
+  const say={move:`Click where to move, up to ${allowOf(u,"move")}″. Woods cost double and climbing a wall or fence costs 1″. Click an enemy to move into contact, or ${esc(u.name)} itself to stay put.`,
+    sprint:`Click where to Sprint, up to ${2*u.ma}″.`,prone:`Click where to crawl, up to ${u.ma/2}″.`,disengage:"Click where to go once free.",
+    shoot:"Click an enemy. The dashed rings are your Range Bands.",charge:"Click the enemy to Charge.",melee:"Click the enemy to attack.",
+    throw:M.type==="frag"?"Click an enemy you can see within 10″.":"Click a spot within 10″ for the smoke.",
+    tend:"Click an Out of Action friend within 2″.",group:`Click up to ${u.lead?.[0]} friends within ${u.lead?.[1]}″ to bring along, then click where ${esc(u.name)} goes. They follow the same way.`}[M.id];
+  h+=`<p class="instr">${say}${tip}</p>`;
+  if(M.msg) h+=`<p class="note">${esc(M.msg)}</p>`;
+  if(M.id==="move"||M.id==="sprint") h+=`<div class="opts-row"><label><input type="checkbox" data-opt="endProne" ${M.endProne?"checked":""}> drop Prone at the end</label></div>`;
+  if(M.id==="prone") h+=`<div class="opts-row"><label><input type="checkbox" data-opt="stand" ${M.stand?"checked":""}> stand up if it ends in cover</label></div>`;
+  if(M.id==="group") h+=`<div class="opts-row"><label><input type="checkbox" data-opt="sprint" ${M.sprint?"checked":""}> Sprint instead of Move</label><span>Bringing: ${M.picked.map(nm).join(", ")||"nobody yet"}</span></div>`;
+  if(M.id==="throw") h+=`<div class="opts-row"><label><input type="radio" name="gt" data-type="frag" ${M.type==="frag"?"checked":""}> Fragmentation</label><label><input type="radio" name="gt" data-type="smoke" ${M.type==="smoke"?"checked":""}> Smoke</label></div>`;
+  if(M.id==="shoot"&&M.target){
+    const t=M.target;
+    const sup=u.sup?unitsOf("p").filter(s=>s!==u&&live(s)&&s.sup&&!s.gob&&!s.combat&&!isEngaged(s)&&dist(s,u)<=5&&rangedMods(s,t).tn!=null):[];
+    const n=M.support.size,m=rangedMods(u,t,{support:n});
+    h+=`<p>${nm(u)} at ${nm(t)}, before they pick a Reaction:</p>${modsHTML(m)}<p class="note">You hit on ${m.tn} or less: ${pct(hitP(m.tn))}. 3–5 always hit. 16–18 always fail.</p>`;
+    if(sup.length) h+=`<div class="opts-row"><span>Supporting Fire, 1 Pluck each:</span>${sup.map(s=>`<label><input type="checkbox" data-sup="${s.id}" ${M.support.has(s.id)?"checked":""} ${!M.support.has(s.id)&&G.pluck.p<=n?"disabled":""}> ${esc(s.name)} +2</label>`).join("")}</div>`;
+    else if(u.sup) h+=`<p class="note">No other Support rhyfler within 4″ can see the target, so no Supporting Fire.</p>`;
+    h+=`<div class="roll-h"><button class="btn primary" id="fire">Fire</button></div>`;
+  }
+  if(M.id==="melee"&&M.target){
+    const m=meleeMods(u,M.target,{powerful:M.powerful});
+    h+=`<p>${nm(u)} against ${nm(M.target)}:</p>${modsHTML(m)}<p class="note">Hit on ${m.tn} or less (${pct(hitP(m.tn))}), then Might ${u.mt}${M.powerful?" +1":""} against Toughness ${M.target.t}: over ${M.target.t} Gobsmacks, ${2*M.target.t}+ takes it Out of Action.</p>
+    <div class="opts-row"><label><input type="checkbox" data-opt="powerful" ${M.powerful?"checked":""} ${avail("p",u)<1?"disabled":""}> Powerful Blow (1 Pluck: +1 Skill, +1 Might)</label></div>
+    <div class="roll-h"><button class="btn primary" id="strike">Attack</button></div>`;
+  }
+  if(M.id==="recover") h=`<div class="sec-h"><h2>Recover</h2><button class="lnk" id="cancel">cancel</button></div><p class="instr">Remove the Gobsmacked marker. Standing up is optional. Staying down keeps the −2 against shots, but costs 1″ next time it moves.</p><div class="roll-h"><button class="btn primary" data-rec="1">Recover and stand</button><button class="btn" data-rec="0">Recover, stay Prone</button></div>`;
+  return h;
+}
+function render(){
+  if(!G) return;
+  if(!G.trayDrawn){G.trayDrawn=true;trayShown={};renderTray();}
+  renderBar();renderBoard();renderOrders();renderPrompt();
+  field.classList.toggle("aim",!!G.mode);
+}
+
+// ---------- Briefing ----------
+let bPage=0,demo=null;
+const BRIEF=[
+  ()=>`<h3>The skirmish</h3>
+   <p>You command four <b class="p">Coftyrans</b>: Milwer Ewan (a Leader) and three Rhyflers with Harlech rifles. The trainer plays four <b class="a">Crusaders</b> with Bogens. All profiles come from the Faction Profiles.</p>
+   <p>The table is the standard 2′ × 2′ (p.10). Your rhyflers start at the bottom and theirs at the top. In the middle is a well. At the end of each Turn, whoever has more Ready rhyflers within 3″ of it scores 1 point. After three Turns, add 1 for every enemy Out of Action. Highest score wins.</p>
+   <p>Rules notes appear in the field notes the first time each rule comes up. Untick <i>rule notes</i> to hide them.</p>`,
+  ()=>`<h3>Skill checks <span class="pg">p.7</span></h3>
+   <p>Nearly everything is a Skill check. Roll 3d6, and <b>equal to or under</b> the Target Number succeeds. The Target Number is the rhyfler's Skill plus or minus modifiers. Every rhyfler here has Skill 12.</p>
+   <div class="odds">${[6,7,8,9,10,11,12,13,14].map(n=>`<span class="h">${n}</span>`).join("")}${[6,7,8,9,10,11,12,13,14].map(n=>`<span>${pct(chk(n))}</span>`).join("")}</div>
+   <p class="note">The top row is the Target Number, the bottom the chance of making it. Each −1 matters most around 10.</p>
+   <div class="roll-h"><button class="btn" id="demo">Roll a Skill 12 check</button><span>${demo?`${rollTxt(demo)}: ${demo.t<=12?"success":"failure"}`:""}</span></div>`,
+  ()=>`<h3>Rounds and the Activation Deck <span class="pg">p.11</span></h3>
+   <ul><li>The deck has three 3s, four 4s and three 5s. Each Turn it's shuffled and one card is set aside unseen.</li>
+   <li>Your opponent draws your card and doesn't show you. You give out 3 Activations, then ask “Do I have a 4th?”, then a 5th.</li>
+   <li>Each Activation is one Task for one rhyfler. A rhyfler can take <b>two Tasks a round</b>, and only <b>one Combat Task</b> (★).</li>
+   <li>Then the card is revealed, and you draw for your opponent. When the deck runs out, the Turn ends.</li></ul>`,
+  ()=>`<h3>Moving and terrain <span class="pg">pp.9, 21</span></h3>
+   <ul><li><b>Standard Move</b> up to MA (5″), and you can end it in contact. <b>Sprint</b> goes double but can't end in contact. <b>Prone</b> rhyflers crawl at half speed, or give up 1″ to stand.</li>
+   <li><b>Woods</b> are Difficult (half speed) and give Light Obscuring cover (−1).</li>
+   <li><b>Stone walls</b> give Normal Obstructing cover (−2), <b>fences</b> Light (−1). Climbing over costs 1″.</li>
+   <li>The <b>barns</b> block movement and sight.</li></ul>`,
+  ()=>`<h3>Shooting <span class="pg">pp.14–16</span></h3>
+   <p>Pick a target in sight. The target picks a Reaction, then you add up the modifiers and roll:</p>
+   <ul><li>−1 for each Range Band past the first. The Harlech's band is 8″ and the Bogen's 6″.</li>
+   <li>Cover −1 to −3, Prone −2 (not with a wall), Sprinting −2, Returns Fire −1, Skedaddles −4.</li>
+   <li>A hit takes the target <b>Out of Action</b>. 3 to 5 always hit, and a 3 gives a free Activation. 16–17 jams the weapon (you're Gobsmacked). 18 blows it up.</li></ul>`,
+  ()=>`<h3>Interrupts, melee and Pluck <span class="pg">pp.8, 17, 20</span></h3>
+   <ul><li><b>Overwatch</b> (a Combat Task) and <b>Snapshots</b> (1 Pluck) shoot at enemies who move or attack within 3 Range Bands, even in their round.</li>
+   <li><b>Melee</b> is a Skill check, then Might against Toughness: over T Gobsmacks, double takes them Out of Action, triple Kills.</li>
+   <li><b>Pluck</b>: start with 5. Spend it on +1 to a roll, Charges, Group Moves, Snapshots and Supporting Fire. Gain it for enemies taken Out of Action, Steady, Regroup and good Tend Wounded rolls.</li></ul>`,
+  ()=>`<h3>What the trainer simplifies</h3>
+   <ul><li>Distances are measured base to base on 1″ bases. The table is the 24″ square.</li>
+   <li>Sight is a straight line between centres. Cover within 1″ of the firer is ignored, as if they're leaning over it.</li>
+   <li>Skedaddle always goes for the nearest better cover. Interrupts catch the mover at the point that's best for the shooter.</li>
+   <li>Fire and Advance, blind grenades and the removed card aren't used. The only abilities are Support and Leader.</li></ul>
+   <p>At the table, agree these things with your opponent, or settle them with Pluck (p.3).</p>`,
+];
+function briefingHTML(){
+  return `<div class="brief"><div class="sec-h"><h2>Briefing</h2><span class="ref">${bPage+1} of ${BRIEF.length}</span></div>${BRIEF[bPage]()}
+    <div class="nav">${bPage?'<button class="btn" id="bBack">Back</button>':""}${bPage<BRIEF.length-1?'<button class="btn primary" id="bNext">Next</button><button class="lnk" id="bSkip">skip to the battle</button>':'<button class="btn primary" id="bGo">Start the battle</button>'}</div></div>`;
+}
+
+// ---------- Panel clicks ----------
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,input");if(!t)return;
+  const id=t.id;
+  if(id==="bNext"){bPage++;renderOrders();return;}
+  if(id==="bBack"){bPage--;renderOrders();return;}
+  if(id==="demo"){demo=roll3();renderOrders();return;}
+  if(id==="bGo"||id==="bSkip"){render();battle();return;}
+  if(id==="restart"||id==="again"){restart(false);return;}
+  if(id==="rebrief"){restart(true);return;}
+  if(id==="coachT"){coachOn=t.checked;return;}
+  if(id==="fastT"){fast=t.checked;return;}
+  if(!G.started) return;
+  if(t.dataset.sel&&!G.busy){G.sel=t.dataset.sel;if(G.mode&&G.mode.u.id!==G.sel)G.mode=null;render();return;}
+  if(t.dataset.task){if(t.dataset.task==="recover"){G.mode={id:"recover",u:selUnit()};render();}else startTask(t.dataset.task);return;}
+  if(t.dataset.rec!=null){const u=G.mode.u;run(u,()=>tRecover(u,t.dataset.rec==="1"));return;}
+  if(id==="cancel"){G.mode=null;render();return;}
+  if(id==="more"){askMore();return;}
+  if(id==="endR"){endMyRound();return;}
+  if(id==="skipFree"){G.free=null;render();return;}
+  const M=G.mode;if(!M)return;
+  if(t.dataset.opt){M[t.dataset.opt]=t.checked;renderOrders();renderOverlay();return;}
+  if(t.dataset.type){M.type=t.dataset.type;renderOrders();return;}
+  if(t.dataset.sup){t.checked?M.support.add(t.dataset.sup):M.support.delete(t.dataset.sup);renderOrders();return;}
+  if(id==="fire"){const u=M.u,tg=M.target,sup=[...M.support].map(i=>G.units.find(x=>x.id===i));run(u,()=>tShoot(u,tg,sup));return;}
+  if(id==="strike"){const u=M.u,tg=M.target,pw=M.powerful;run(u,()=>tMelee(u,tg,pw));return;}
+});
+function restart(brief){
+  // any battle still waiting on you is abandoned
+  if(G&&G.ask){G.ask=null;}
+  if(G) G.over=true;
+  newGame();LOG.innerHTML="";bPage=0;
+  if(!brief){G.started=true;drawField();render();battle();}
+  else{drawField();render();}
+}
+
+// ---------- Theme switch, as on the roster ----------
+const themeSw=$("#theme");
+const syncTheme=()=>themeSw.setAttribute("aria-checked",document.documentElement.dataset.theme==="dark");
+themeSw.onclick=()=>{const t=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=t;try{sessionStorage.setItem("qp-theme",t);}catch(e){}syncTheme();};
+syncTheme();
+
+newGame();drawField();render();
+</script>
+</body>
+</html>
